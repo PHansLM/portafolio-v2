@@ -1,0 +1,253 @@
+---
+import '../styles/global.css';
+import { PROFILE, SITE_COPY, getHomeHref, type Locale } from '../data/portfolio';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  alternatePath?: string;
+}
+
+const {
+  locale,
+  title,
+  description,
+  canonicalPath = locale === 'es' ? '/' : '/en/',
+  alternatePath = locale === 'es' ? '/en/' : '/',
+} = Astro.props;
+
+const t = SITE_COPY[locale];
+const pageTitle = title ? `${title} · Pablo Limachi` : t.metaTitle;
+const pageDescription = description || t.metaDescription;
+const homeHref = getHomeHref(locale);
+const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://portafolio-eta-livid.vercel.app';
+const canonicalUrl = `${siteUrl}${canonicalPath}`;
+const alternateUrl = `${siteUrl}${alternatePath}`;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: PROFILE.fullName,
+  url: siteUrl,
+  jobTitle: 'Backend & Data Engineer',
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Universidad Mayor de San Simón',
+  },
+  sameAs: [PROFILE.github, PROFILE.linkedin],
+};
+---
+
+<!doctype html>
+<html lang={locale} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090909" />
+    <link rel="icon" type="image/svg+xml" href="/site-icon.svg" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang={locale} href={canonicalUrl} />
+    <link rel="alternate" hreflang={otherLocale} href={alternateUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={locale === 'es' ? 'es_BO' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('portfolio-theme');
+          const theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body class="antialiased">
+    <div id="top" class="min-h-screen flex flex-col">
+      <div
+        id="mobile-nav-backdrop"
+        class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-xs md:hidden"
+        aria-hidden="true"
+      ></div>
+
+      <header class="fixed top-4 inset-x-0 z-50 px-4 pointer-events-none">
+        <nav
+          aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}
+          class="relative mx-auto max-w-5xl rounded-2xl border border-[var(--line)] bg-[var(--nav-bg)] backdrop-blur-xl px-4 py-2.5 flex items-center justify-between gap-4 shadow-[var(--shadow)] pointer-events-auto"
+        >
+          <a
+            href={homeHref}
+            class="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-[var(--text)]"
+            aria-label="Pablo Limachi — home"
+          >
+            <span>PL</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_10px_var(--accent)]"></span>
+          </a>
+
+          <div class="hidden md:flex items-center gap-1 text-xs font-medium text-[var(--muted)]">
+            <a href={`${homeHref}#proyectos`} class="px-3 py-2 rounded-lg hover:text-[var(--text)] hover:bg-[var(--soft-fill)] transition-colors">
+              {t.nav.projects}
+            </a>
+            <a href={`${homeHref}#experiencia`} class="px-3 py-2 rounded-lg hover:text-[var(--text)] hover:bg-[var(--soft-fill)] transition-colors">
+              {t.nav.experience}
+            </a>
+            <a href={`${homeHref}#stack`} class="px-3 py-2 rounded-lg hover:text-[var(--text)] hover:bg-[var(--soft-fill)] transition-colors">
+              {t.nav.stack}
+            </a>
+            <a href={`${homeHref}#contacto`} class="px-3 py-2 rounded-lg hover:text-[var(--text)] hover:bg-[var(--soft-fill)] transition-colors">
+              {t.nav.contact}
+            </a>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="theme-toggle"
+              type="button"
+              aria-label={locale === 'es' ? 'Cambiar tema claro/oscuro' : 'Toggle light/dark theme'}
+              class="w-9 h-9 grid place-items-center rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors cursor-pointer"
+            >
+              <svg id="icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+              <svg id="icon-moon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              </svg>
+            </button>
+
+            <a
+              href={alternatePath}
+              class="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-[var(--line)] text-[11px] font-bold tracking-wider text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+              aria-label={locale === 'es' ? 'Switch to English' : 'Cambiar a Español'}
+            >
+              <img
+                src={locale === 'es' ? '/flag-es.svg' : '/flag-uk.svg'}
+                alt=""
+                aria-hidden="true"
+                class="w-4 h-3 object-cover rounded-[2px]"
+              />
+              <span>{locale.toUpperCase()}</span>
+            </a>
+
+            <button
+              id="mobile-menu-btn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="mobile-menu-panel"
+              aria-label="Menu"
+              class="md:hidden w-9 h-9 grid place-items-center rounded-lg border border-[var(--line)] text-[var(--text)] cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div
+            id="mobile-menu-panel"
+            class="hidden md:hidden absolute top-[calc(100%+10px)] inset-x-0 rounded-2xl border border-[var(--line-strong)] bg-[var(--surface)] p-3 shadow-2xl flex-col gap-1 text-sm font-medium text-[var(--text)]"
+          >
+            <a href={`${homeHref}#proyectos`} class="mobile-nav-link px-3.5 py-2.5 rounded-xl hover:bg-[var(--soft-fill)]">{t.nav.projects}</a>
+            <a href={`${homeHref}#experiencia`} class="mobile-nav-link px-3.5 py-2.5 rounded-xl hover:bg-[var(--soft-fill)]">{t.nav.experience}</a>
+            <a href={`${homeHref}#stack`} class="mobile-nav-link px-3.5 py-2.5 rounded-xl hover:bg-[var(--soft-fill)]">{t.nav.stack}</a>
+            <a href={`${homeHref}#contacto`} class="mobile-nav-link px-3.5 py-2.5 rounded-xl hover:bg-[var(--soft-fill)]">{t.nav.contact}</a>
+          </div>
+        </nav>
+      </header>
+
+      <main class="flex-1">
+        <slot />
+      </main>
+
+      <footer class="section-divider py-8 mt-16">
+        <div class="mx-auto max-w-6xl px-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--subtle)]">
+          <div class="inline-flex items-center gap-2 font-bold tracking-wider text-[var(--muted)]">
+            <span>PL</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+            <span>DEV</span>
+          </div>
+          <p class="text-center">© 2026 {PROFILE.shortName} · {t.footer.note}</p>
+          <a
+            href="#top"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+          >
+            <span>↑</span>
+            <span>{t.footer.backToTop}</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const themeBtn = document.getElementById('theme-toggle');
+        const sun = document.getElementById('icon-sun');
+        const moon = document.getElementById('icon-moon');
+
+        function syncThemeIcon() {
+          const isDark = root.dataset.theme !== 'light';
+          if (sun) sun.classList.toggle('hidden', !isDark);
+          if (moon) moon.classList.toggle('hidden', isDark);
+        }
+
+        syncThemeIcon();
+
+        themeBtn?.addEventListener('click', () => {
+          const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+          root.dataset.theme = next;
+          root.style.colorScheme = next;
+          try {
+            localStorage.setItem('portfolio-theme', next);
+          } catch {}
+          syncThemeIcon();
+        });
+
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const menuPanel = document.getElementById('mobile-menu-panel');
+        const backdrop = document.getElementById('mobile-nav-backdrop');
+
+        function setMenuOpen(open) {
+          if (!menuPanel || !menuBtn || !backdrop) return;
+          menuPanel.classList.toggle('hidden', !open);
+          menuPanel.classList.toggle('flex', open);
+          backdrop.classList.toggle('hidden', !open);
+          menuBtn.setAttribute('aria-expanded', String(open));
+        }
+
+        menuBtn?.addEventListener('click', () => {
+          const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+          setMenuOpen(!isOpen);
+        });
+        backdrop?.addEventListener('click', () => setMenuOpen(false));
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => setMenuOpen(false));
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setMenuOpen(false);
+        });
+      })();
+    </script>
+  </body>
+</html>

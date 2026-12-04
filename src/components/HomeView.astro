@@ -1,0 +1,689 @@
+---
+import {
+  CERTIFICATIONS,
+  EXPERIENCE,
+  PROFILE,
+  PROJECTS,
+  SITE_COPY,
+  STACK_CATEGORIES,
+  getProjectHref,
+  type Locale,
+} from '../data/portfolio';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = SITE_COPY[locale];
+const projects = PROJECTS[locale];
+const featuredProjects = projects.filter((p) => p.featured);
+const archiveProjects = projects.filter((p) => !p.featured);
+const leadProject = featuredProjects[0];
+const pairProjects = featuredProjects.slice(1);
+const experience = EXPERIENCE[locale];
+const certifications = CERTIFICATIONS[locale];
+const stack = STACK_CATEGORIES[locale];
+---
+
+<!-- HERO -->
+<section class="relative pt-32 pb-20 sm:pt-36 sm:pb-24 editorial-grid-bg">
+  <div
+    class="pointer-events-none absolute inset-0"
+    style="background: radial-gradient(circle at 75% 25%, rgba(242,201,76,0.08), transparent 46%), linear-gradient(to bottom, transparent 60%, var(--bg));"
+  ></div>
+
+  <div class="relative mx-auto max-w-6xl px-5 sm:px-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div class="lg:col-span-7">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] text-[11px] font-medium text-[var(--muted)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_10px_var(--accent)]"></span>
+          <span>{t.hero.status}</span>
+        </div>
+
+        <p class="mt-6 font-mono-code text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
+          {t.hero.eyebrow}
+        </p>
+
+        <h1 class="mt-3 font-serif-display text-6xl sm:text-7xl lg:text-[84px] leading-[0.94] tracking-[-0.045em] text-[var(--text)]">
+          {t.hero.titleFirst}{' '}
+          <em class="italic text-[var(--accent)] font-normal">{t.hero.titleAccent}</em>
+        </h1>
+
+        <p class="mt-6 font-serif-display text-2xl sm:text-[28px] leading-snug text-[var(--text)]">
+          {t.hero.role}
+        </p>
+
+        <p class="mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-[var(--muted)]">
+          {t.hero.description}
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="#proyectos"
+            class="btn-primary inline-flex items-center gap-2 h-12 px-5 rounded-xl text-xs sm:text-sm font-bold"
+          >
+            <span>{t.hero.primaryCta}</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a
+            href={PROFILE.cvPath}
+            download
+            class="btn-secondary inline-flex items-center gap-2 h-12 px-5 rounded-xl text-xs sm:text-sm font-semibold"
+          >
+            <span>{t.hero.secondaryCta}</span>
+          </a>
+          <div class="flex items-center gap-2 ml-0 sm:ml-1">
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              class="w-11 h-11 grid place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path>
+              </svg>
+            </a>
+            <a
+              href={PROFILE.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              class="w-11 h-11 grid place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle>
+              </svg>
+            </a>
+            <a
+              href={`mailto:${PROFILE.email}`}
+              aria-label="Email"
+              class="w-11 h-11 grid place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Architecture / System Spec Card (Replaces casual selfie) -->
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl border border-[var(--line-strong)] bg-[var(--surface)] shadow-[var(--shadow)] overflow-hidden">
+          <div class="px-4 py-3 border-b border-[var(--line)] bg-[var(--bg-soft)] flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent)]"></span>
+              <span class="ml-1 font-mono-code text-[11px] text-[var(--muted)]">
+                {t.hero.systemPanelTitle}
+              </span>
+            </div>
+            <span class="inline-flex items-center gap-1.5 font-mono-code text-[10px] font-semibold text-emerald-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              {t.hero.systemPanelBadge}
+            </span>
+          </div>
+
+          <div class="p-5 space-y-3.5 font-mono-code text-xs">
+            {t.hero.systemLines.map((line) => (
+              <div class="pb-3 border-b border-[var(--line)] last:border-b-0 last:pb-0">
+                <div class="text-[10px] uppercase tracking-widest text-[var(--accent)]">
+                  {line.key}
+                </div>
+                <div class="mt-1 text-[var(--text)] leading-relaxed">{line.value}</div>
+              </div>
+            ))}
+          </div>
+
+          <div class="px-5 py-3.5 border-t border-[var(--line)] bg-[var(--bg-soft)] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <a
+              href={getProjectHref(locale, 'atrevida-fit')}
+              class="font-semibold text-[var(--accent)] hover:underline"
+            >
+              Atrevida Fit API ↗
+            </a>
+            <a
+              href={getProjectHref(locale, 'electocluster')}
+              class="font-semibold text-[var(--text)] hover:text-[var(--accent)] transition-colors"
+            >
+              ElectoCluster ML ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verifiable Metrics Strip -->
+    <div class="mt-14 pt-8 border-t border-[var(--line)] grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {t.hero.metrics.map((metric) => (
+        <div class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <div class="font-mono-code text-[10px] uppercase tracking-widest text-[var(--accent)]">
+            {metric.label}
+          </div>
+          <div class="mt-1.5 font-serif-display text-2xl text-[var(--text)]">{metric.value}</div>
+          <div class="mt-1 text-xs text-[var(--muted)]">{metric.detail}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDIES -->
+<section id="proyectos" class="section-divider py-20 sm:py-24 bg-[var(--bg-soft)]">
+  <div class="mx-auto max-w-6xl px-5 sm:px-6">
+    <header class="max-w-2xl mb-12">
+      <p class="font-mono-code text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
+        {t.projectsSection.kicker}
+      </p>
+      <h2 class="mt-3 font-serif-display text-4xl sm:text-5xl leading-[1.04] tracking-[-0.03em] text-[var(--text)]">
+        {t.projectsSection.titleStart}{' '}
+        <em class="italic text-[var(--accent)] font-normal">{t.projectsSection.titleAccent}</em>
+      </h2>
+      <p class="mt-4 text-sm sm:text-base text-[var(--muted)] leading-relaxed">
+        {t.projectsSection.description}
+      </p>
+    </header>
+
+    <!-- Row 1: Lead Featured Project (Full-Width Split) -->
+    {leadProject && (
+      <article class="card-surface card-interactive rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 mb-6">
+        <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono-code text-xs text-[var(--accent)]">{leadProject.order}</span>
+              <span class="px-2.5 py-0.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                {leadProject.badge}
+              </span>
+            </div>
+            <span class="font-mono-code text-[11px] text-[var(--subtle)]">{leadProject.period}</span>
+          </div>
+
+          <p class="mt-6 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--muted)]">
+            {leadProject.role}
+          </p>
+          <h3 class="mt-2 font-serif-display text-3xl sm:text-4xl text-[var(--text)]">
+            <a href={getProjectHref(locale, leadProject.slug)} class="hover:text-[var(--accent)] transition-colors">
+              {leadProject.title}
+            </a>
+          </h3>
+          <p class="mt-3 text-sm leading-relaxed text-[var(--muted)]">{leadProject.summary}</p>
+
+          <ul class="mt-5 pt-4 border-t border-[var(--line)] space-y-2 text-xs sm:text-[13px] text-[var(--text)]">
+            {leadProject.highlights.map((h) => (
+              <li class="flex items-start gap-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-1.5 shrink-0"></span>
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="mt-6 flex flex-wrap gap-1.5">
+            {leadProject.tech.map((tag) => (
+              <span class="font-mono-code text-[10px] px-2.5 py-1 rounded-md border border-[var(--line)] text-[var(--muted)]">
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <div class="mt-auto pt-5 mt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              {leadProject.live && (
+                <a
+                  href={leadProject.live}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="px-3 py-1.5 rounded-lg border border-[var(--accent-border)] text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors"
+                >
+                  {t.projectsSection.demoLabel} ↗
+                </a>
+              )}
+              {leadProject.github && (
+                <a
+                  href={leadProject.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="px-3 py-1.5 rounded-lg border border-[var(--line)] text-xs font-semibold text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--line-strong)] transition-colors"
+                >
+                  {t.projectsSection.codeLabel}
+                </a>
+              )}
+            </div>
+            <a
+              href={getProjectHref(locale, leadProject.slug)}
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--soft-fill)] text-xs font-bold text-[var(--text)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors"
+            >
+              <span>{t.projectsSection.featuredCta}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
+        {leadProject.previews?.[0] && (
+          <a
+            href={getProjectHref(locale, leadProject.slug)}
+            class="lg:col-span-6 relative block min-h-[260px] lg:min-h-[380px] border-t lg:border-t-0 lg:border-l border-[var(--line)] bg-[var(--bg)] overflow-hidden group"
+            aria-label={`${leadProject.title} — ${t.projectsSection.featuredCta}`}
+          >
+            <img
+              src={
+                typeof leadProject.previews[0].src === 'string'
+                  ? leadProject.previews[0].src
+                  : leadProject.previews[0].src.dark
+              }
+              alt={`${leadProject.title} preview`}
+              class="lg:absolute lg:inset-0 w-full h-full object-cover object-left-top group-hover:scale-[1.02] transition-transform duration-500"
+              loading="lazy"
+            />
+            <span class="absolute bottom-3 right-3 px-3 py-1 rounded-full border border-[var(--line-strong)] bg-[var(--nav-bg)] backdrop-blur-md font-mono-code text-[10px] font-semibold text-[var(--accent)]">
+              {locale === 'es' ? 'OpenAPI + Diagrama' : 'OpenAPI + Diagram'}
+            </span>
+          </a>
+        )}
+      </article>
+    )}
+
+    <!-- Row 2: Two Equal Visual Showcase Cards (ElectoCluster & Drawwwy) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+      {pairProjects.map((project) => {
+        const leadPreview = project.previews?.[0];
+        const previewCount = project.previews?.length || 0;
+        return (
+          <article class="card-surface card-interactive rounded-2xl overflow-hidden flex flex-col">
+            {leadPreview && (
+              <a
+                href={getProjectHref(locale, project.slug)}
+                class="relative block aspect-[16/10] border-b border-[var(--line)] bg-[var(--bg)] overflow-hidden group"
+                aria-label={`${project.title} — ${t.projectsSection.featuredCta}`}
+              >
+                {typeof leadPreview.src === 'string' ? (
+                  <img
+                    src={leadPreview.src}
+                    alt={`${project.title} preview`}
+                    class="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                    loading="lazy"
+                  />
+                ) : (
+                  <>
+                    <img
+                      src={leadPreview.src.dark}
+                      alt={`${project.title} preview`}
+                      class="theme-img-dark w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                      loading="lazy"
+                    />
+                    <img
+                      src={leadPreview.src.light}
+                      alt={`${project.title} preview`}
+                      class="theme-img-light w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  </>
+                )}
+                {previewCount > 1 && (
+                  <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full border border-[var(--line-strong)] bg-[var(--nav-bg)] backdrop-blur-md font-mono-code text-[10px] font-semibold text-[var(--text)]">
+                    {previewCount} {t.projectsSection.screensLabel}
+                  </span>
+                )}
+              </a>
+            )}
+
+            <div class="p-6 sm:p-7 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-mono-code text-xs text-[var(--accent)]">{project.order}</span>
+                  <span class="px-2.5 py-0.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                    {project.badge}
+                  </span>
+                </div>
+                <span class="font-mono-code text-[11px] text-[var(--subtle)]">{project.period}</span>
+              </div>
+
+              <p class="mt-5 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--muted)]">
+                {project.role}
+              </p>
+              <h3 class="mt-1.5 font-serif-display text-3xl text-[var(--text)]">
+                <a href={getProjectHref(locale, project.slug)} class="hover:text-[var(--accent)] transition-colors">
+                  {project.title}
+                </a>
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">{project.summary}</p>
+
+              <ul class="mt-4 pt-4 border-t border-[var(--line)] space-y-2 text-xs text-[var(--text)]">
+                {project.highlights.map((h) => (
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-1.5 shrink-0"></span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                {project.tech.map((tag) => (
+                  <span class="font-mono-code text-[10px] px-2.5 py-1 rounded-md border border-[var(--line)] text-[var(--muted)]">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <div class="mt-auto pt-5 mt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  {project.live && (
+                    <a
+                      href={project.live}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="px-2.5 py-1.5 rounded-lg border border-[var(--accent-border)] text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors"
+                    >
+                      {t.projectsSection.demoLabel} ↗
+                    </a>
+                  )}
+                  {project.githubBack && (
+                    <a
+                      href={project.githubBack}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="px-2.5 py-1.5 rounded-lg border border-[var(--line)] text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)] transition-colors"
+                    >
+                      {t.projectsSection.backLabel}
+                    </a>
+                  )}
+                  {project.githubFront && (
+                    <a
+                      href={project.githubFront}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="px-2.5 py-1.5 rounded-lg border border-[var(--line)] text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)] transition-colors"
+                    >
+                      {t.projectsSection.frontLabel}
+                    </a>
+                  )}
+                  {project.github && (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="px-2.5 py-1.5 rounded-lg border border-[var(--line)] text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)] transition-colors"
+                    >
+                      {t.projectsSection.codeLabel}
+                    </a>
+                  )}
+                </div>
+
+                <a
+                  href={getProjectHref(locale, project.slug)}
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--soft-fill)] text-[11px] font-bold text-[var(--text)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors"
+                >
+                  <span>{t.projectsSection.featuredCta}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Row 3: Compact 3-Column Backend Systems -->
+    <div>
+      <h3 class="font-mono-code text-[11px] uppercase tracking-[0.14em] text-[var(--subtle)] font-semibold mb-4">
+        {t.projectsSection.archiveTitle}
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {archiveProjects.map((project) => (
+          <article class="card-surface card-interactive rounded-2xl p-6 flex flex-col">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-code text-xs text-[var(--accent)]">{project.order}</span>
+                <span class="px-2 py-0.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                  {project.badge}
+                </span>
+              </div>
+              <span class="font-mono-code text-[11px] text-[var(--subtle)]">{project.period}</span>
+            </div>
+
+            <h4 class="mt-4 font-serif-display text-2xl text-[var(--text)]">
+              <a href={getProjectHref(locale, project.slug)} class="hover:text-[var(--accent)] transition-colors">
+                {project.title}
+              </a>
+            </h4>
+            <p class="mt-2 text-xs sm:text-[13px] leading-relaxed text-[var(--muted)]">
+              {project.summary}
+            </p>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {project.tech.map((tag) => (
+                <span class="font-mono-code text-[10px] px-2 py-0.5 rounded border border-[var(--line)] text-[var(--muted)]">
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <div class="mt-auto pt-4 mt-4 border-t border-[var(--line)] flex items-center justify-between gap-2 text-xs">
+              {project.github && (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="font-semibold text-[var(--muted)] hover:text-[var(--text)] transition-colors"
+                >
+                  GitHub ↗
+                </a>
+              )}
+              <a
+                href={getProjectHref(locale, project.slug)}
+                class="font-bold text-[var(--accent)] hover:underline"
+              >
+                {t.projectsSection.featuredCta} →
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE & CREDENTIALS -->
+<section id="experiencia" class="section-divider py-20 sm:py-24">
+  <div class="mx-auto max-w-6xl px-5 sm:px-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div class="lg:col-span-5">
+        <p class="font-mono-code text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
+          {t.experienceSection.kicker}
+        </p>
+        <h2 class="mt-3 font-serif-display text-4xl sm:text-5xl leading-[1.04] tracking-[-0.03em] text-[var(--text)]">
+          {t.experienceSection.titleStart}{' '}
+          <em class="italic text-[var(--accent)] font-normal">{t.experienceSection.titleAccent}</em>
+        </h2>
+
+        <p class="mt-5 text-sm sm:text-base leading-relaxed text-[var(--muted)]">
+          {t.experienceSection.bio1}
+        </p>
+        <p class="mt-4 text-sm sm:text-base leading-relaxed text-[var(--muted)]">
+          {t.experienceSection.bio2}
+        </p>
+
+        <!-- Education -->
+        <div class="mt-8 pt-6 border-t border-[var(--line)]">
+          <h3 class="font-mono-code text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold mb-4">
+            {t.experienceSection.educationHeading}
+          </h3>
+          <div class="space-y-3">
+            {t.experienceSection.educationItems.map((edu) => (
+              <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
+                <div class="flex items-baseline justify-between gap-2">
+                  <strong class="text-sm text-[var(--text)]">{edu.title}</strong>
+                  <span class="font-mono-code text-[11px] text-[var(--subtle)] shrink-0">{edu.period}</span>
+                </div>
+                <p class="mt-1 text-xs text-[var(--muted)]">{edu.institution}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="mt-7 pt-6 border-t border-[var(--line)]">
+          <h3 class="font-mono-code text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold mb-4">
+            {t.experienceSection.certificationsHeading}
+          </h3>
+          <div class="space-y-3">
+            {certifications.map((cert) => (
+              <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
+                <div class="flex items-baseline justify-between gap-2">
+                  <strong class="text-sm text-[var(--text)]">{cert.title}</strong>
+                  <span class="font-mono-code text-[11px] text-[var(--subtle)] shrink-0">{cert.date}</span>
+                </div>
+                <p class="mt-0.5 text-xs font-medium text-[var(--accent)]">{cert.issuer}</p>
+                <p class="mt-1.5 text-xs text-[var(--muted)] leading-relaxed">{cert.detail}</p>
+                {cert.url && (
+                  <a
+                    href={cert.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="mt-2 inline-flex items-center gap-1 font-mono-code text-[11px] font-semibold text-[var(--text)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    <span>{t.experienceSection.verifyLabel}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="lg:col-span-7">
+        <h3 class="font-mono-code text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold mb-6">
+          {t.experienceSection.timelineHeading}
+        </h3>
+        <ol class="space-y-5 border-l border-[var(--line)] pl-6">
+          {experience.map((item) => (
+            <li class="relative card-surface rounded-2xl p-6">
+              <span
+                class="absolute -left-[30px] top-7 w-2.5 h-2.5 rounded-full bg-[var(--accent)] ring-4 ring-[var(--bg)]"
+                aria-hidden="true"
+              ></span>
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <span class="font-mono-code text-xs text-[var(--accent)] font-semibold">
+                  {item.period}
+                </span>
+                <span class="text-xs text-[var(--subtle)]">{item.location}</span>
+              </div>
+              <h4 class="mt-1.5 text-lg font-semibold text-[var(--text)]">{item.role}</h4>
+              <div class="text-sm font-medium text-[var(--muted)]">{item.company}</div>
+              <p class="mt-3 text-sm leading-relaxed text-[var(--muted)]">{item.summary}</p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                {item.stack.map((tech) => (
+                  <span class="font-mono-code text-[10px] px-2.5 py-1 rounded-md border border-[var(--line)] bg-[var(--bg-soft)] text-[var(--muted)]">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STACK BY SPECIALTY (COMPACT & HIGH SIGNAL) -->
+<section id="stack" class="section-divider py-20 sm:py-24 bg-[var(--bg-soft)]">
+  <div class="mx-auto max-w-6xl px-5 sm:px-6">
+    <header class="max-w-2xl mb-12">
+      <p class="font-mono-code text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
+        {t.stackSection.kicker}
+      </p>
+      <h2 class="mt-3 font-serif-display text-4xl sm:text-5xl leading-[1.04] tracking-[-0.03em] text-[var(--text)]">
+        {t.stackSection.titleStart}{' '}
+        <em class="italic text-[var(--accent)] font-normal">{t.stackSection.titleAccent}</em>
+      </h2>
+      <p class="mt-4 text-sm sm:text-base text-[var(--muted)] leading-relaxed">
+        {t.stackSection.description}
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {stack.map((category) => (
+        <div class="card-surface rounded-2xl p-6">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-serif-display text-2xl text-[var(--text)]">{category.title}</h3>
+            <span class="font-mono-code text-[10px] uppercase tracking-wider text-[var(--accent)]">
+              ● {t.stackSection.coreBadge}
+            </span>
+          </div>
+          <p class="mt-1.5 text-xs text-[var(--muted)]">{category.subtitle}</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            {category.items.map((item) => (
+              <span
+                class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium ${
+                  item.focus === 'core'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text)] font-semibold'
+                    : 'border-[var(--line)] bg-[var(--bg-soft)] text-[var(--muted)]'
+                }`}
+              >
+                {item.focus === 'core' && (
+                  <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                )}
+                {item.name}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contacto" class="section-divider py-20 sm:py-24">
+  <div class="mx-auto max-w-4xl px-5 sm:px-6">
+    <div
+      class="rounded-3xl border border-[var(--line-strong)] bg-[var(--surface)] p-8 sm:p-14 text-center"
+      style="background-image: radial-gradient(circle at 85% 95%, rgba(242,201,76,0.09), transparent 52%);"
+    >
+      <p class="font-mono-code text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
+        {t.contactSection.kicker}
+      </p>
+      <h2 class="mt-3 font-serif-display text-4xl sm:text-5xl leading-[1.05] text-[var(--text)]">
+        {t.contactSection.titleStart}{' '}
+        <em class="italic text-[var(--accent)] font-normal">{t.contactSection.titleAccent}</em>
+      </h2>
+      <p class="mt-4 max-w-xl mx-auto text-sm sm:text-base text-[var(--muted)] leading-relaxed">
+        {t.contactSection.description}
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href={`mailto:${PROFILE.email}`}
+          class="btn-primary inline-flex items-center gap-2 h-12 px-6 rounded-xl text-sm font-bold"
+        >
+          <span>{t.contactSection.emailCta}</span>
+        </a>
+        <a
+          href={PROFILE.cvPath}
+          download
+          class="btn-secondary inline-flex items-center gap-2 h-12 px-6 rounded-xl text-sm font-semibold"
+        >
+          <span>{t.contactSection.cvCta}</span>
+        </a>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-[var(--line)] flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[var(--subtle)]">
+        <span>{t.contactSection.locationLabel}</span>
+        <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" class="hover:text-[var(--accent)] transition-colors">
+          LinkedIn ↗
+        </a>
+        <a href={PROFILE.github} target="_blank" rel="noreferrer" class="hover:text-[var(--accent)] transition-colors">
+          GitHub ↗
+        </a>
+        <a href={`mailto:${PROFILE.email}`} class="hover:text-[var(--accent)] transition-colors">
+          {PROFILE.email}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

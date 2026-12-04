@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CaseStudyView from '../../../components/CaseStudyView.astro';
+import { PROJECTS, type ProjectCaseStudy } from '../../../data/portfolio';
+
+export function getStaticPaths() {
+  return PROJECTS.en.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: ProjectCaseStudy;
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout
+  locale="en"
+  title={`${project.title} — Case Study`}
+  description={project.summary}
+  canonicalPath={`/en/projects/${project.slug}`}
+  alternatePath={`/proyectos/${project.slug}`}
+>
+  <CaseStudyView locale="en" project={project} />
+</BaseLayout>
