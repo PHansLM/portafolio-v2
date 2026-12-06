@@ -14,9 +14,9 @@ Portafolio de ingeniería en **Astro 5 + TypeScript + Tailwind CSS v4 + islas Re
 ## Comandos
 
 ```bash
-npm install
-npm run dev      # Servidor de desarrollo (http://localhost:4321)
-npm run check    # Verificación estricta TypeScript + Astro
-npm run build    # Typecheck + build estático en dist/
-npm run preview  # Servidor local del build de producción
+bun install      # (o npm install)
+bun run dev      # Servidor de desarrollo (http://localhost:4321)
+bun run check    # Verificación estricta TypeScript + Astro
+bun run build    # Typecheck + build estático en dist/
+bun run preview  # Servidor local del build de producción
 ```

@@ -24,7 +24,7 @@ const pageDescription = description || t.metaDescription;
 const homeHref = getHomeHref(locale);
 const cvHref = getCvPath(locale);
 const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://portafolio-eta-livid.vercel.app';
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://phans-portafolio.vercel.app';
 const canonicalUrl = `${siteUrl}${canonicalPath}`;
 const alternateUrl = `${siteUrl}${alternatePath}`;
 const ogImageUrl = `${siteUrl}/og-cover.png`;

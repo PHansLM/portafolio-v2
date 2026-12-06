@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { PROJECTS } from '../data/portfolio';
 
 export const GET: APIRoute = ({ site }) => {
-  const baseUrl = (site?.toString() || 'https://portafolio-eta-livid.vercel.app').replace(/\/$/, '');
+  const baseUrl = (site?.toString() || 'https://phans-portafolio.vercel.app').replace(/\/$/, '');
   const lastmod = '2026-12-06';
 
   const pairs: Array<{ es: string; en: string; priority: string }> = [
