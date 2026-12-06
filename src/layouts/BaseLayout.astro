@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { PROFILE, SITE_COPY, getHomeHref, type Locale } from '../data/portfolio';
+import { PROFILE, SITE_COPY, getCvPath, getHomeHref, type Locale } from '../data/portfolio';
 
 interface Props {
   locale: Locale;
@@ -22,10 +22,12 @@ const t = SITE_COPY[locale];
 const pageTitle = title ? `${title} · Pablo Limachi` : t.metaTitle;
 const pageDescription = description || t.metaDescription;
 const homeHref = getHomeHref(locale);
+const cvHref = getCvPath(locale);
 const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://portafolio-eta-livid.vercel.app';
 const canonicalUrl = `${siteUrl}${canonicalPath}`;
 const alternateUrl = `${siteUrl}${alternatePath}`;
+const ogImageUrl = `${siteUrl}/og-cover.png`;
 
 const personSchema = {
   '@context': 'https://schema.org',
@@ -42,11 +44,11 @@ const personSchema = {
 ---
 
 <!doctype html>
-<html lang={locale} data-theme="dark">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#090909" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/site-icon.svg" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
@@ -58,87 +60,83 @@ const personSchema = {
     <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content={locale === 'es' ? 'es_BO' : 'en_US'} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={pageTitle} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
-    <script is:inline>
-      (() => {
-        try {
-          const saved = localStorage.getItem('portfolio-theme');
-          const theme =
-            saved === 'light' || saved === 'dark'
-              ? saved
-              : window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark';
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.style.colorScheme = theme;
-        } catch {}
-      })();
-    </script>
   </head>
-  <body class="antialiased">
+  <body class="antialiased bg-white text-[#09090b]">
     <div id="top" class="min-h-screen flex flex-col">
+      <!-- Top Availability Strip -->
+      <div class="hidden sm:block bg-[#f8fafc] border-b border-[#e2e8f0] text-xs">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
+          <div class="inline-flex items-center gap-2 font-mono-code text-[11px] font-medium text-[#334155]">
+            <span class="w-2 h-2 rounded-full bg-[#ea580c] pulse-dot"></span>
+            <span>{t.topBar.status}</span>
+          </div>
+          <div class="flex items-center gap-5 font-mono-code text-[11px] font-semibold text-[#0f172a]">
+            <a href={cvHref} download class="hover:text-[#ea580c] transition-colors">
+              ↓ {t.topBar.cvShort}
+            </a>
+            <a href={PROFILE.github} target="_blank" rel="noreferrer" class="hover:text-[#ea580c] transition-colors">
+              GitHub ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Menu Backdrop -->
       <div
         id="mobile-nav-backdrop"
-        class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-xs md:hidden"
+        class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden"
         aria-hidden="true"
       ></div>
 
-      <header class="fixed top-4 inset-x-0 z-50 px-4 pointer-events-none">
+      <!-- Sticky Architectural Navbar -->
+      <header class="sticky top-0 z-50 bg-white/92 backdrop-blur-md border-b border-[#e2e8f0] shadow-[0_4px_20px_-10px_rgba(15,23,42,0.08)]">
         <nav
           aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}
-          class="relative mx-auto max-w-5xl rounded-2xl border border-[var(--line)] bg-[var(--nav-bg)] backdrop-blur-xl px-4 py-2.5 flex items-center justify-between gap-4 shadow-[var(--shadow)] pointer-events-auto"
+          class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
         >
           <a
             href={homeHref}
-            class="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-[var(--text)]"
+            class="inline-flex items-center gap-3 group"
             aria-label="Pablo Limachi — home"
           >
-            <span>PL</span>
-            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_10px_var(--accent)]"></span>
+            <span class="w-9 h-9 rounded-xl bg-[#000000] text-white font-mono-code text-xs font-extrabold grid place-items-center tracking-tight group-hover:bg-[#ea580c] transition-colors">
+              PL
+            </span>
+            <div class="leading-tight">
+              <div class="text-sm font-black tracking-tight text-[#000000]">PABLO LIMACHI</div>
+              <div class="font-mono-code text-[10px] font-semibold uppercase tracking-widest text-[#64748b]">
+                BACKEND &amp; DATA
+              </div>
+            </div>
           </a>
 
-          <div class="hidden md:flex items-center gap-1 text-xs font-medium text-[var(--muted)]">
-            <a href={`${homeHref}#proyectos`} class="px-3 py-2 rounded-lg hover:text-[var(--text)] hover:bg-[var(--soft-fill)] transition-colors">
-              {t.nav.projects}
-            </a>
-            <a href={`${homeHref}#experiencia`} class="px-3 py-2 rounded-lg hover:text-[var(--text)] hover:bg-[var(--soft-fill)] transition-colors">
-              {t.nav.experience}
-            </a>
-            <a href={`${homeHref}#stack`} class="px-3 py-2 rounded-lg hover:text-[var(--text)] hover:bg-[var(--soft-fill)] transition-colors">
-              {t.nav.stack}
-            </a>
-            <a href={`${homeHref}#contacto`} class="px-3 py-2 rounded-lg hover:text-[var(--text)] hover:bg-[var(--soft-fill)] transition-colors">
-              {t.nav.contact}
-            </a>
+          <div class="hidden md:flex items-center gap-1">
+            <a href={`${homeHref}#proyectos`} class="nav-slash-link">{t.nav.projects}</a>
+            <a href={`${homeHref}#experiencia`} class="nav-slash-link">{t.nav.experience}</a>
+            <a href={`${homeHref}#stack`} class="nav-slash-link">{t.nav.stack}</a>
+            <a href={`${homeHref}#proceso`} class="nav-slash-link">{t.nav.methodology}</a>
+            <a href={`${homeHref}#contacto`} class="nav-slash-link">{t.nav.contact}</a>
           </div>
 
-          <div class="flex items-center gap-2">
-            <button
-              id="theme-toggle"
-              type="button"
-              aria-label={locale === 'es' ? 'Cambiar tema claro/oscuro' : 'Toggle light/dark theme'}
-              class="w-9 h-9 grid place-items-center rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors cursor-pointer"
-            >
-              <svg id="icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-              </svg>
-              <svg id="icon-moon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-              </svg>
-            </button>
-
+          <div class="flex items-center gap-2.5">
             <a
               href={alternatePath}
-              class="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-[var(--line)] text-[11px] font-bold tracking-wider text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+              class="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border-2 border-[#e2e8f0] bg-white text-[11px] font-mono-code font-bold text-[#0f172a] hover:border-black transition-colors"
               aria-label={locale === 'es' ? 'Switch to English' : 'Cambiar a Español'}
             >
               <img
@@ -150,15 +148,26 @@ const personSchema = {
               <span>{locale.toUpperCase()}</span>
             </a>
 
+            <a
+              href={`${homeHref}#contacto`}
+              class="hidden sm:inline-flex btn-kinetic h-10 px-4 rounded-xl text-xs font-bold"
+            >
+              <span>{t.nav.cta}</span>
+              <span class="twin-arrow" aria-hidden="true">
+                <svg class="twin-arrow-a w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                <svg class="twin-arrow-b w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </a>
+
             <button
               id="mobile-menu-btn"
               type="button"
               aria-expanded="false"
               aria-controls="mobile-menu-panel"
               aria-label="Menu"
-              class="md:hidden w-9 h-9 grid place-items-center rounded-lg border border-[var(--line)] text-[var(--text)] cursor-pointer"
+              class="md:hidden w-10 h-10 grid place-items-center rounded-xl border-2 border-[#e2e8f0] bg-white text-[#000000] cursor-pointer"
             >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="18" y2="18"></line>
               </svg>
             </button>
@@ -166,12 +175,13 @@ const personSchema = {
 
           <div
             id="mobile-menu-panel"
-            class="hidden md:hidden absolute top-[calc(100%+10px)] inset-x-0 rounded-2xl border border-[var(--line-strong)] bg-[var(--surface)] p-3 shadow-2xl flex-col gap-1 text-sm font-medium text-[var(--text)]"
+            class="hidden md:hidden absolute top-[calc(100%+8px)] inset-x-4 rounded-2xl border-2 border-black bg-white p-3 shadow-2xl flex-col gap-1 text-sm font-bold text-[#000000]"
           >
-            <a href={`${homeHref}#proyectos`} class="mobile-nav-link px-3.5 py-2.5 rounded-xl hover:bg-[var(--soft-fill)]">{t.nav.projects}</a>
-            <a href={`${homeHref}#experiencia`} class="mobile-nav-link px-3.5 py-2.5 rounded-xl hover:bg-[var(--soft-fill)]">{t.nav.experience}</a>
-            <a href={`${homeHref}#stack`} class="mobile-nav-link px-3.5 py-2.5 rounded-xl hover:bg-[var(--soft-fill)]">{t.nav.stack}</a>
-            <a href={`${homeHref}#contacto`} class="mobile-nav-link px-3.5 py-2.5 rounded-xl hover:bg-[var(--soft-fill)]">{t.nav.contact}</a>
+            <a href={`${homeHref}#proyectos`} class="mobile-nav-link px-4 py-3 rounded-xl hover:bg-[#f8fafc]">{t.nav.projects}</a>
+            <a href={`${homeHref}#experiencia`} class="mobile-nav-link px-4 py-3 rounded-xl hover:bg-[#f8fafc]">{t.nav.experience}</a>
+            <a href={`${homeHref}#stack`} class="mobile-nav-link px-4 py-3 rounded-xl hover:bg-[#f8fafc]">{t.nav.stack}</a>
+            <a href={`${homeHref}#proceso`} class="mobile-nav-link px-4 py-3 rounded-xl hover:bg-[#f8fafc]">{t.nav.methodology}</a>
+            <a href={`${homeHref}#contacto`} class="mobile-nav-link px-4 py-3 rounded-xl bg-[#000000] text-white mt-1 text-center">{t.nav.cta} ↗</a>
           </div>
         </nav>
       </header>
@@ -180,50 +190,68 @@ const personSchema = {
         <slot />
       </main>
 
-      <footer class="section-divider py-8 mt-16">
-        <div class="mx-auto max-w-6xl px-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--subtle)]">
-          <div class="inline-flex items-center gap-2 font-bold tracking-wider text-[var(--muted)]">
-            <span>PL</span>
-            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
-            <span>DEV</span>
+      <!-- High-Contrast Pure Black Anchor Footer (inspired by soyhide.com) -->
+      <footer class="bg-[#000000] text-white border-t border-[#262626] pt-14 pb-10">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#262626]">
+            <div class="md:col-span-5">
+              <div class="inline-flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-white text-black font-mono-code text-xs font-black grid place-items-center">
+                  PL
+                </span>
+                <div>
+                  <div class="text-sm font-black tracking-tight">PABLO LIMACHI</div>
+                  <div class="font-mono-code text-[10px] uppercase tracking-widest text-[#f97316]">
+                    BACKEND &amp; DATA ENGINEER
+                  </div>
+                </div>
+              </div>
+              <p class="mt-4 max-w-md text-sm text-[#d4d4d4] leading-relaxed">
+                {t.footer.tagline}
+              </p>
+            </div>
+
+            <div class="md:col-span-3">
+              <h3 class="font-mono-code text-xs font-bold uppercase tracking-widest text-[#a3a3a3] mb-3.5">
+                {t.footer.navTitle}
+              </h3>
+              <ul class="space-y-2 text-sm text-[#e5e5e5]">
+                <li><a href={`${homeHref}#proyectos`} class="hover:text-[#f97316] transition-colors">{t.nav.projects}</a></li>
+                <li><a href={`${homeHref}#experiencia`} class="hover:text-[#f97316] transition-colors">{t.nav.experience}</a></li>
+                <li><a href={`${homeHref}#stack`} class="hover:text-[#f97316] transition-colors">{t.nav.stack}</a></li>
+                <li><a href={`${homeHref}#proceso`} class="hover:text-[#f97316] transition-colors">{t.nav.methodology}</a></li>
+              </ul>
+            </div>
+
+            <div class="md:col-span-4">
+              <h3 class="font-mono-code text-xs font-bold uppercase tracking-widest text-[#a3a3a3] mb-3.5">
+                {t.footer.linksTitle}
+              </h3>
+              <ul class="space-y-2 text-sm text-[#e5e5e5]">
+                <li><a href={PROFILE.github} target="_blank" rel="noreferrer" class="hover:text-[#f97316] transition-colors">GitHub — github.com/PHansLM ↗</a></li>
+                <li><a href={PROFILE.linkedin} target="_blank" rel="noreferrer" class="hover:text-[#f97316] transition-colors">LinkedIn — phans-limachi ↗</a></li>
+                <li><a href={PROFILE.efsetUrl} target="_blank" rel="noreferrer" class="hover:text-[#f97316] transition-colors">EF SET English C1 (64/100) ↗</a></li>
+                <li><a href={cvHref} download class="hover:text-[#f97316] transition-colors">{t.topBar.cvShort} ↓</a></li>
+              </ul>
+            </div>
           </div>
-          <p class="text-center">© 2026 {PROFILE.shortName} · {t.footer.note}</p>
-          <a
-            href="#top"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
-          >
-            <span>↑</span>
-            <span>{t.footer.backToTop}</span>
-          </a>
+
+          <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#a3a3a3]">
+            <p>© 2026 {PROFILE.fullName} · {t.footer.copyright}</p>
+            <a
+              href="#top"
+              class="px-3.5 py-2 rounded-lg bg-[#171717] border border-[#333333] text-white font-mono-code text-[11px] font-bold hover:bg-white hover:text-black transition-colors"
+            >
+              {t.footer.backToTop}
+            </a>
+          </div>
         </div>
       </footer>
     </div>
 
     <script is:inline>
       (() => {
-        const root = document.documentElement;
-        const themeBtn = document.getElementById('theme-toggle');
-        const sun = document.getElementById('icon-sun');
-        const moon = document.getElementById('icon-moon');
-
-        function syncThemeIcon() {
-          const isDark = root.dataset.theme !== 'light';
-          if (sun) sun.classList.toggle('hidden', !isDark);
-          if (moon) moon.classList.toggle('hidden', isDark);
-        }
-
-        syncThemeIcon();
-
-        themeBtn?.addEventListener('click', () => {
-          const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-          root.dataset.theme = next;
-          root.style.colorScheme = next;
-          try {
-            localStorage.setItem('portfolio-theme', next);
-          } catch {}
-          syncThemeIcon();
-        });
-
+        // Mobile menu controller
         const menuBtn = document.getElementById('mobile-menu-btn');
         const menuPanel = document.getElementById('mobile-menu-panel');
         const backdrop = document.getElementById('mobile-nav-backdrop');
@@ -246,6 +274,44 @@ const personSchema = {
         });
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') setMenuOpen(false);
+        });
+
+        // Staggered scroll reveal engine
+        document.querySelectorAll('[data-stagger-group]').forEach((group) => {
+          Array.from(group.children).forEach((child, i) => {
+            child.style.setProperty('--stagger', String(i % 6));
+          });
+        });
+
+        const revealNodes = document.querySelectorAll('.reveal-up');
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+          );
+          revealNodes.forEach((n) => io.observe(n));
+        } else {
+          revealNodes.forEach((n) => n.classList.add('is-visible'));
+        }
+
+        // Static card spotlight tracking
+        document.querySelectorAll('.js-spotlight').forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+            card.style.setProperty('--spot-opacity', '1');
+          });
+          card.addEventListener('pointerleave', () => {
+            card.style.setProperty('--spot-opacity', '0');
+          });
         });
       })();
     </script>

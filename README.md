@@ -1,22 +1,22 @@
-# Pablo Limachi — Portafolio v2 (Backend & Data Engineering)
+# Pablo Limachi — Portafolio v2 (Architectural Light & Kinetic Edition)
 
-Portafolio personal construido con **Astro 5**, **TypeScript**, **Tailwind CSS v4** e **islas React** para interactividad enfocada en ingeniería real.
+Portafolio de ingeniería en **Astro 5 + TypeScript + Tailwind CSS v4 + islas React**, diseñado con una estética arquitectónica clara (**Blanco `#FFFFFF` + Slate `#F8FAFC` + bloques de contraste `#000000` + micro-acento Naranja Técnico `#EA580C`**) e interacciones físicas fluidas.
 
-## Características
+## Características clave
 
-- **Arquitectura estática ultrarrápida** con Astro + TypeScript estricto.
-- **Rutas bilingües reales** (`/`, `/proyectos/[slug]` en español y `/en/`, `/en/projects/[slug]` en inglés) con SEO, Open Graph y JSON-LD (`Person`).
-- **Casos de estudio dedicados** con URLs compartibles para **Atrevida Fit**, **ElectoCluster**, **Drawwwy**, **TuCasa**, **Pyground** y **Fest Finder**.
-- **Diagrama de arquitectura interactivo** para inspeccionar nodos, decisiones técnicas y *trade-offs*.
-- **Mini-inspector OpenAPI / Swagger interactivo** para los endpoints reales de `Atrevida Fit` (incluyendo RBAC `admin_sys` y snippets `curl` copiables).
-- **Galería adaptativa Dark/Light** para las 4 pantallas de `ElectoCluster` y conmutador de tema sin flash (FOUC-free).
+- **Hero con escultura isométrica 3D interactiva (`HeroStack3D`):** 4 capas flotantes con inclinación 3D reactiva al puntero, máscara vertical `.word-swap` y texto variable **`ProximityText`** sensible a la cercanía del cursor.
+- **Ticker técnico con inercia (`KineticTicker`):** banda horizontal continua con amortiguación exponencial al pasar el mouse.
+- **Vitrina de proyectos filtrable (`ProjectsShowcase`):** filtros instantáneos por área (`Producción & Go`, `Data Science & ML`, `Spring & Django`), spotlight reactivo al cursor, modal de vista rápida con galería y páginas dedicadas de caso de estudio.
+- **Casos de estudio interactivos (`/proyectos/[slug]` y `/en/projects/[slug]`):** incluyen `ArchitectureDiagram` interactivo por capas y `OpenApiInspector` para explorar los endpoints reales de `Atrevida Fit`.
+- **Canvas reactivo al scroll (`KineticRings`):** arcos concéntricos que aceleran suavemente con la velocidad del scroll detrás de la sección de Experiencia.
+- **Soporte bilingüe nativo (`/` ES y `/en/` EN)** con CVs ATS de 1 página por idioma (`CV_Pablo Limachi.pdf` y `CV_Pablo_Limachi_EN.pdf`), portada Open Graph (`og-cover.png`), `sitemap.xml` con `hreflang`, página `404` y `JSON-LD (Person)`.
 
 ## Comandos
 
 ```bash
 npm install
-npm run dev      # Desarrollo en http://localhost:4321
-npm run check    # Verificación de tipos TypeScript / Astro
-npm run build    # Typecheck + build de producción en dist/
-npm run preview  # Vista previa local del build de producción
+npm run dev      # Servidor de desarrollo (http://localhost:4321)
+npm run check    # Verificación estricta TypeScript + Astro
+npm run build    # Typecheck + build estático en dist/
+npm run preview  # Servidor local del build de producción
 ```

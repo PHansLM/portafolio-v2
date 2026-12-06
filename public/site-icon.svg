@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pablo Limachi">
-  <rect width="512" height="512" rx="96" fill="#090909"/>
-  <path d="M150 352V136h94c52 0 86 29 86 75 0 47-34 76-86 76h-38v65h-56Zm56-112h34c22 0 34-11 34-29 0-17-12-28-34-28h-34v57Z" fill="#f5f5f2"/>
-  <path d="M320 352V136h56v166h94v50H320Z" fill="#f2c94c"/>
+  <rect width="512" height="512" rx="108" fill="#000000"/>
+  <path d="M136 360V148h98c54 0 88 30 88 77 0 48-34 78-88 78h-40v57h-58Zm58-112h36c22 0 34-11 34-30 0-18-12-29-34-29h-36v59Z" fill="#ffffff"/>
+  <path d="M312 360V148h58v160h88v52H312Z" fill="#f97316"/>
+  <circle cx="436" cy="176" r="22" fill="#ea580c"/>
 </svg>

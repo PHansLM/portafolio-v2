@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, Cpu, Database, Globe, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, Cpu, Database, Globe, ShieldCheck } from 'lucide-react';
 import type { ArchitectureEdge, ArchitectureNode, Locale } from '../data/portfolio';
 
 interface Props {
@@ -43,24 +43,21 @@ export default function ArchitectureDiagram({ caption, nodes, edges, locale }: P
 
   if (!selected) return null;
 
-  const connectedEdges = edges.filter((edge) => edge.from === selected.id || edge.to === selected.id);
-
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] overflow-hidden">
-      <div className="px-5 py-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-soft)]">
-        <span className="font-mono-code text-[11px] uppercase tracking-widest text-[var(--accent)]">
+    <div className="rounded-2xl border-2 border-[#e2e8f0] bg-white overflow-hidden shadow-xs">
+      <div className="px-5 py-3.5 border-b-2 border-[#e2e8f0] bg-[#000000] text-white flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono-code text-[11px] font-bold uppercase tracking-widest text-[#f97316]">
           {caption}
         </span>
-        <span className="text-[11px] text-[var(--subtle)]">
-          {locale === 'es' ? 'Selecciona un nodo para inspeccionarlo' : 'Select any node to inspect'}
+        <span className="font-mono-code text-[11px] text-slate-300">
+          {locale === 'es' ? 'Haz clic en un nodo para inspeccionar' : 'Click any node to inspect'}
         </span>
       </div>
 
-      <div className="p-5 sm:p-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="p-5 sm:p-6 bg-[#f8fafc]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {nodes.map((node, index) => {
             const isSelected = node.id === selected.id;
-            const isConnected = connectedEdges.some((e) => e.from === node.id || e.to === node.id);
 
             return (
               <button
@@ -68,29 +65,34 @@ export default function ArchitectureDiagram({ caption, nodes, edges, locale }: P
                 type="button"
                 onClick={() => setSelectedId(node.id)}
                 aria-pressed={isSelected}
-                className={`arch-node text-left rounded-xl p-4 border transition-all cursor-pointer relative ${
-                  isSelected
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] shadow-[0_0_0_1px_var(--accent-border)]'
-                    : isConnected
-                      ? 'border-[var(--line-strong)] bg-[var(--surface-raised)] hover:border-[var(--accent-border)]'
-                      : 'border-[var(--line)] bg-[var(--bg-soft)] hover:border-[var(--line-strong)]'
-                }`}
+                style={{
+                  backgroundColor: isSelected ? '#000000' : '#ffffff',
+                  borderColor: isSelected ? '#000000' : '#cbd5e1',
+                  color: isSelected ? '#ffffff' : '#09090b',
+                  boxShadow: isSelected ? '0 14px 30px -10px rgba(0,0,0,0.28)' : 'none',
+                }}
+                className="arch-node text-left rounded-xl p-4 border-2 hover:border-black transition-all cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span
-                    className={`inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider ${
-                      isSelected ? 'text-[var(--accent)]' : 'text-[var(--subtle)]'
-                    }`}
+                    style={{ color: isSelected ? '#f97316' : '#475569' }}
+                    className="inline-flex items-center gap-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider"
                   >
                     <LayerIcon layer={node.layer} />
-                    {LAYER_LABELS[locale][node.layer]}
+                    <span>{LAYER_LABELS[locale][node.layer]}</span>
                   </span>
-                  <span className="font-mono-code text-[10px] text-[var(--subtle)]">
-                    0{index + 1}
+                  <span
+                    style={{ color: isSelected ? '#94a3b8' : '#64748b' }}
+                    className="font-mono-code text-[10px] font-bold"
+                  >
+                    {`0${index + 1}`}
                   </span>
                 </div>
-                <div className="font-semibold text-sm text-[var(--text)]">{node.label}</div>
-                <div className="font-mono-code text-[11px] text-[var(--muted)] mt-0.5">
+                <div className="font-black text-sm tracking-tight">{node.label}</div>
+                <div
+                  style={{ color: isSelected ? '#cbd5e1' : '#475569' }}
+                  className="font-mono-code text-[11px] mt-0.5"
+                >
                   {node.sublabel}
                 </div>
               </button>
@@ -107,32 +109,33 @@ export default function ArchitectureDiagram({ caption, nodes, edges, locale }: P
               return (
                 <span
                   key={`${edge.from}-${edge.to}`}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono-code transition-colors ${
-                    active
-                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text)]'
-                      : 'border-[var(--line)] text-[var(--subtle)]'
-                  }`}
+                  style={{
+                    borderColor: active ? '#ea580c' : '#cbd5e1',
+                    backgroundColor: active ? '#fff7ed' : '#ffffff',
+                    color: active ? '#09090b' : '#64748b',
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border font-mono-code font-semibold transition-colors"
                 >
                   <span>{fromNode?.label}</span>
-                  <ArrowRight className="w-3 h-3 text-[var(--accent)]" />
+                  <ArrowRight className="w-3 h-3 text-[#ea580c]" />
                   <span>{toNode?.label}</span>
-                  <span className="opacity-70">({edge.label})</span>
+                  <span className="opacity-75">{`(${edge.label})`}</span>
                 </span>
               );
             })}
           </div>
         )}
 
-        <div className="mt-5 rounded-xl border border-[var(--line)] bg-[var(--code-bg)] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[var(--line)]">
+        <div className="mt-5 rounded-xl border-2 border-[#e2e8f0] bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#e2e8f0]">
             <div>
-              <div className="font-mono-code text-[10px] uppercase tracking-widest text-[var(--accent)]">
+              <div className="font-mono-code text-[10px] font-bold uppercase tracking-widest text-[#ea580c]">
                 {LAYER_LABELS[locale][selected.layer]}
               </div>
-              <h4 className="text-base font-semibold text-[var(--text)] mt-0.5">
-                {selected.label}{' '}
-                <span className="font-mono-code text-xs font-normal text-[var(--muted)]">
-                  · {selected.sublabel}
+              <h4 className="text-base font-black text-[#000000] mt-0.5">
+                <span>{selected.label}</span>{' '}
+                <span className="font-mono-code text-xs font-semibold text-[#475569]">
+                  {`· ${selected.sublabel}`}
                 </span>
               </h4>
             </div>
@@ -140,7 +143,7 @@ export default function ArchitectureDiagram({ caption, nodes, edges, locale }: P
               {selected.tech.map((item) => (
                 <span
                   key={item}
-                  className="font-mono-code text-[10px] px-2 py-1 rounded-md border border-[var(--line)] text-[var(--muted)]"
+                  className="font-mono-code text-[10.5px] font-semibold px-2.5 py-0.5 rounded-md bg-[#0f172a] text-white"
                 >
                   {item}
                 </span>
@@ -148,12 +151,12 @@ export default function ArchitectureDiagram({ caption, nodes, edges, locale }: P
             </div>
           </div>
 
-          <p className="mt-3.5 text-sm leading-relaxed text-[var(--muted)]">{selected.summary}</p>
+          <p className="mt-3.5 text-sm leading-relaxed text-[#1e293b]">{selected.summary}</p>
 
           <ul className="mt-4 grid gap-2">
             {selected.decisions.map((decision) => (
-              <li key={decision} className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text)]">
-                <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+              <li key={decision} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#0f172a] font-medium">
+                <Check className="w-4 h-4 text-[#ea580c] shrink-0 mt-0.5 stroke-[2.5]" />
                 <span>{decision}</span>
               </li>
             ))}

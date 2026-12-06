@@ -1,8 +1,9 @@
 export type Locale = 'es' | 'en';
+export type ProjectCategory = 'all' | 'go-prod' | 'data-ml' | 'backend-platforms';
 
 export interface PreviewAsset {
   label: string;
-  src: string | { dark: string; light: string };
+  src: string;
   caption: string;
 }
 
@@ -37,6 +38,7 @@ export interface ApiEndpointSpec {
 export interface ProjectCaseStudy {
   slug: string;
   order: string;
+  category: Exclude<ProjectCategory, 'all'>;
   title: string;
   badge: string;
   role: string;
@@ -50,6 +52,8 @@ export interface ProjectCaseStudy {
   githubBack?: string;
   githubFront?: string;
   previews?: PreviewAsset[];
+  blueprintTag?: string;
+  blueprintLines?: string[];
   problem: string;
   architectureSummary: string;
   decisions: { title: string; detail: string }[];
@@ -64,11 +68,13 @@ export interface ProjectCaseStudy {
 
 export interface ExperienceItem {
   period: string;
+  duration: string;
   role: string;
   company: string;
   location: string;
   summary: string;
   stack: string[];
+  highlight?: boolean;
 }
 
 export interface CertificationItem {
@@ -82,90 +88,13 @@ export interface CertificationItem {
 export interface StackCategory {
   title: string;
   subtitle: string;
-  items: { name: string; focus?: 'core' | 'secondary' }[];
+  items: { name: string; level: string; detail: string; primary?: boolean }[];
 }
 
-export interface SiteCopy {
-  metaTitle: string;
-  metaDescription: string;
-  nav: {
-    projects: string;
-    experience: string;
-    stack: string;
-    contact: string;
-  };
-  hero: {
-    status: string;
-    eyebrow: string;
-    titleFirst: string;
-    titleAccent: string;
-    role: string;
-    description: string;
-    primaryCta: string;
-    secondaryCta: string;
-    metricsLabel: string;
-    metrics: { value: string; label: string; detail: string }[];
-    systemPanelTitle: string;
-    systemPanelBadge: string;
-    systemLines: { key: string; value: string }[];
-  };
-  projectsSection: {
-    kicker: string;
-    titleStart: string;
-    titleAccent: string;
-    description: string;
-    featuredCta: string;
-    archiveTitle: string;
-    screensLabel: string;
-    demoLabel: string;
-    codeLabel: string;
-    backLabel: string;
-    frontLabel: string;
-  };
-  caseStudyPage: {
-    backToHome: string;
-    problemTitle: string;
-    architectureTitle: string;
-    diagramTitle: string;
-    diagramHint: string;
-    apiTitle: string;
-    apiHint: string;
-    decisionsTitle: string;
-    outcomesTitle: string;
-    nextProject: string;
-  };
-  experienceSection: {
-    kicker: string;
-    titleStart: string;
-    titleAccent: string;
-    bio1: string;
-    bio2: string;
-    timelineHeading: string;
-    educationHeading: string;
-    certificationsHeading: string;
-    educationItems: { title: string; institution: string; period: string }[];
-    verifyLabel: string;
-  };
-  stackSection: {
-    kicker: string;
-    titleStart: string;
-    titleAccent: string;
-    description: string;
-    coreBadge: string;
-  };
-  contactSection: {
-    kicker: string;
-    titleStart: string;
-    titleAccent: string;
-    description: string;
-    emailCta: string;
-    cvCta: string;
-    locationLabel: string;
-  };
-  footer: {
-    note: string;
-    backToTop: string;
-  };
+export interface MethodologyStep {
+  step: string;
+  title: string;
+  description: string;
 }
 
 export const PROFILE = {
@@ -176,92 +105,259 @@ export const PROFILE = {
   linkedin: 'https://www.linkedin.com/in/phans-limachi/',
   efsetUrl: 'https://cert.efset.org/24R8dq',
   cvPath: '/CV_Pablo Limachi.pdf',
+  cvPathEn: '/CV_Pablo_Limachi_EN.pdf',
 };
 
-export const SITE_COPY: Record<Locale, SiteCopy> = {
+export const TICKER_ITEMS: Record<Locale, string[]> = {
+  es: [
+    'GO & GIN REST APIS',
+    'POSTGRESQL & MODELADO RELACIONAL',
+    'PYTHON & FASTAPI',
+    'SPRING BOOT',
+    'CLUSTERING PONDERADO (LAPOP)',
+    'OPENAPI / SWAGGER AUTOMATION',
+    'STREAMLIT & DATA ANALYTICS',
+    'ERP EMPRESARIAL (PXP)',
+    'CONCURRENCIA & BATCH PROCESSING',
+  ],
+  en: [
+    'GO & GIN REST APIS',
+    'POSTGRESQL & RELATIONAL MODELING',
+    'PYTHON & FASTAPI',
+    'SPRING BOOT',
+    'WEIGHTED CLUSTERING (LAPOP)',
+    'OPENAPI / SWAGGER AUTOMATION',
+    'STREAMLIT & DATA ANALYTICS',
+    'ENTERPRISE ERP (PXP)',
+    'CONCURRENCY & BATCH PROCESSING',
+  ],
+};
+
+export const HERO_STACK_LAYERS: Record<
+  Locale,
+  { id: string; code: string; title: string; subtitle: string; metrics: string }[]
+> = {
+  es: [
+    {
+      id: 'top',
+      code: 'PL // BACKEND & DATA',
+      title: 'Sistemas & Datos en Producción',
+      subtitle: 'Go · FastAPI · Spring Boot · PostgreSQL',
+      metrics: 'ENDE · Atrevida Fit · ElectoCluster',
+    },
+    {
+      id: 'api',
+      code: 'CAPA 01 // SERVICIOS',
+      title: 'APIs REST, Concurrencia & OAuth',
+      subtitle: 'Contratos OpenAPI sincronizados con Git Hooks',
+      metrics: 'Go (Gin) · FastAPI · Spring Boot',
+    },
+    {
+      id: 'data',
+      code: 'CAPA 02 // PERSISTENCIA',
+      title: 'Modelado Relacional & Batch',
+      subtitle: 'Snapshots históricos, soft-delete y optimización SQL',
+      metrics: 'PostgreSQL · MySQL · ERP PXP',
+    },
+    {
+      id: 'ml',
+      code: 'CAPA 03 // ANALÍTICA & ML',
+      title: 'Clustering Ponderado & Validación',
+      subtitle: 'WKMedoids, W-Hierarchical y W-DBSCAN reproducibles',
+      metrics: 'Python · Scikit-learn · Streamlit',
+    },
+  ],
+  en: [
+    {
+      id: 'top',
+      code: 'PL // BACKEND & DATA',
+      title: 'Production Systems & Data',
+      subtitle: 'Go · FastAPI · Spring Boot · PostgreSQL',
+      metrics: 'ENDE · Atrevida Fit · ElectoCluster',
+    },
+    {
+      id: 'api',
+      code: 'LAYER 01 // SERVICES',
+      title: 'REST APIs, Concurrency & OAuth',
+      subtitle: 'OpenAPI contracts synced via Git Hooks',
+      metrics: 'Go (Gin) · FastAPI · Spring Boot',
+    },
+    {
+      id: 'data',
+      code: 'LAYER 02 // PERSISTENCE',
+      title: 'Relational Modeling & Batch',
+      subtitle: 'Historical snapshots, soft-delete & SQL tuning',
+      metrics: 'PostgreSQL · MySQL · PXP ERP',
+    },
+    {
+      id: 'ml',
+      code: 'LAYER 03 // ANALYTICS & ML',
+      title: 'Weighted Clustering & Validation',
+      subtitle: 'Reproducible WKMedoids, W-Hierarchical & W-DBSCAN',
+      metrics: 'Python · Scikit-learn · Streamlit',
+    },
+  ],
+};
+
+export const METHODOLOGY: Record<Locale, MethodologyStep[]> = {
+  es: [
+    {
+      step: '01',
+      title: 'Dominio y modelo de datos',
+      description:
+        'Analizo reglas de negocio, integridad histórica y casos borde antes de escribir endpoints para que el esquema en PostgreSQL soporte cambios sin parches.',
+    },
+    {
+      step: '02',
+      title: 'Contratos claros y concurrencia',
+      description:
+        'Construyo servicios desacoplados en Go, FastAPI o Spring Boot con roles bien definidos, manejo de concurrencia y respuestas predecibles.',
+    },
+    {
+      step: '03',
+      title: 'Evidencia y reproducibilidad',
+      description:
+        'En datos y ML valido limpieza, sensibilidad de pesos y métricas con suites automatizadas en lugar de notebooks sueltos imposibles de repetir.',
+    },
+    {
+      step: '04',
+      title: 'Documentación viva',
+      description:
+        'Automatizo la generación de Swagger/OpenAPI con git hooks y mantengo READMEs claros para que cualquier equipo integre sin fricción.',
+    },
+  ],
+  en: [
+    {
+      step: '01',
+      title: 'Domain & data model first',
+      description:
+        'I map business rules, historical integrity, and edge cases up front so PostgreSQL schemas evolve cleanly without fragile hotfixes.',
+    },
+    {
+      step: '02',
+      title: 'Explicit contracts & concurrency',
+      description:
+        'I build decoupled services in Go, FastAPI, or Spring Boot with strict RBAC, safe concurrency handling, and predictable JSON contracts.',
+    },
+    {
+      step: '03',
+      title: 'Evidence & reproducibility',
+      description:
+        'In data and ML projects I validate cleaning, weight sensitivity, and metrics via automated test harnesses rather than ad-hoc notebooks.',
+    },
+    {
+      step: '04',
+      title: 'Living documentation',
+      description:
+        'I automate OpenAPI/Swagger updates via Git hooks and write reproducible setup guides so teammates integrate without friction.',
+    },
+  ],
+};
+
+export const SITE_COPY = {
   es: {
     metaTitle: 'Pablo Limachi · Backend & Data Engineering',
     metaDescription:
       'Portafolio de ingeniería de Pablo Limachi — APIs REST en Go, FastAPI y Spring Boot, arquitectura en PostgreSQL y ciencia de datos aplicada.',
+    topBar: {
+      status: 'Estado: Disponible para roles Backend & Data · Remoto (UTC-4)',
+      cvShort: 'CV PDF (1 pág.)',
+    },
     nav: {
-      projects: 'Casos de estudio',
+      projects: 'Proyectos',
       experience: 'Experiencia',
       stack: 'Stack',
+      methodology: 'Proceso',
       contact: 'Contacto',
+      cta: 'Hablemos',
     },
     hero: {
-      status: 'Disponible para roles Backend & Data · Remoto',
-      eyebrow: 'Egresado de Ingeniería Informática (UMSS) · Cochabamba, Bolivia',
-      titleFirst: 'Pablo',
-      titleAccent: 'Limachi.',
-      role: 'Ingeniería backend y ciencia de datos aplicada.',
-      description:
-        'Diseño APIs REST mantenibles en Go, FastAPI y Spring Boot, modelos relacionales en PostgreSQL y pipelines reproducibles de análisis y clustering en Python.',
-      primaryCta: 'Explorar casos de estudio',
+      badge: 'BACKEND ENGINEERING · DATA SCIENCE · BOLIVIA',
+      line1: 'Arquitectura backend',
+      swapWord: 'sólida',
+      line2: 'y ciencia de datos real.',
+      proximityLead:
+        'Construyo APIs REST en Go, FastAPI y Spring Boot, diseño esquemas relacionales en PostgreSQL y desarrollo pipelines reproducibles de análisis y clustering.',
+      primaryCta: 'Ver casos de estudio',
       secondaryCta: 'Descargar CV',
-      metricsLabel: 'Señales verificables',
-      metrics: [
-        {
-          value: 'Go · Python · Java',
-          label: 'Stack backend & datos',
-          detail: 'Gin, FastAPI, Spring Boot, PostgreSQL',
-        },
-        {
-          value: 'ENDE · Producción',
-          label: 'Experiencia real',
-          detail: 'ERP PXP, APIs activas y procesos por lotes',
-        },
-        {
-          value: 'Google · EF SET C1',
-          label: 'Certificaciones',
-          detail: 'Data Analytics (2026) · Inglés 64/100',
-        },
+      checks: [
+        'APIs activas en producción (Go + PostgreSQL)',
+        'Experiencia en ENDE Transmisión (ERP PXP)',
+        'Google Data Analytics Certificate (2026)',
+        'Inglés EF SET C1 (64/100 verificable)',
       ],
-      systemPanelTitle: 'perfil.arquitectura',
-      systemPanelBadge: 'ONLINE',
-      systemLines: [
-        { key: 'foco_principal', value: 'APIs REST · PostgreSQL · Procesamiento de datos' },
-        { key: 'en_produccion', value: 'atrevida.fit (Go/Gin) · drawwwy.vercel.app (Go)' },
-        { key: 'data_science', value: 'ElectoCluster (LAPOP 2023 · 1.706 reg · 3 alg.)' },
-        { key: 'experiencia', value: 'ENDE Transmisión · Freelance (6m) · Neustart' },
-        { key: 'disponibilidad', value: 'Remoto / Híbrido · Español (Nativo) · Inglés (C1)' },
+      stackCaption: 'ARQUITECTURA DE CAPAS · PASA EL CURSOR PARA INSPECCIONAR',
+    },
+    quickNav: {
+      label: '¿QUÉ QUIERES EXPLORAR?',
+      cards: [
+        {
+          title: 'Casos de estudio',
+          subtitle: 'Atrevida Fit, ElectoCluster y Drawwwy',
+          href: '#proyectos',
+        },
+        {
+          title: 'Experiencia real',
+          subtitle: 'ENDE Transmisión, Freelance y Neustart',
+          href: '#experiencia',
+        },
+        {
+          title: 'Stack por dominio',
+          subtitle: 'Go, FastAPI, PostgreSQL y Scikit-learn',
+          href: '#stack',
+        },
+        {
+          title: 'Descarga directa CV',
+          subtitle: 'Formato ATS limpio en 1 sola página',
+          href: PROFILE.cvPath,
+          external: true,
+        },
       ],
     },
     projectsSection: {
-      kicker: 'Casos de estudio',
-      titleStart: 'Ingeniería aplicada en',
-      titleAccent: 'sistemas reales.',
+      kicker: 'CASOS DE ESTUDIO & SISTEMAS CONSTRUIDOS',
+      titleStart: 'Ingeniería probada en',
+      titleUnderline: 'proyectos reales.',
       description:
-        'Cada proyecto incluye contexto de negocio, decisiones técnicas y arquitectura verificable. Los 3 proyectos principales cuentan con capturas reales y página dedicada.',
-      featuredCta: 'Abrir caso de estudio',
-      archiveTitle: 'Otros sistemas backend',
+        'Sistemas en producción, investigación aplicada de datos y plataformas backend. Filtra por área, abre la vista rápida o entra al caso de estudio interactivo completo.',
+      filters: {
+        all: 'Todos los proyectos',
+        'go-prod': 'Producción & Go',
+        'data-ml': 'Data Science & ML',
+        'backend-platforms': 'Spring & Django',
+      },
+      quickView: 'Vista rápida',
+      fullCaseStudy: 'Caso de estudio',
+      inspectOverlay: 'Inspeccionar proyecto ↗',
       screensLabel: 'capturas',
-      demoLabel: 'Demo',
+      demoLabel: 'Demo en vivo',
       codeLabel: 'Código',
       backLabel: 'Backend',
       frontLabel: 'Frontend',
+      modalClose: 'Cerrar vista previa',
     },
     caseStudyPage: {
-      backToHome: 'Volver al portafolio',
+      backToHome: 'Volver a todos los proyectos',
       problemTitle: 'Contexto y problema',
       architectureTitle: 'Arquitectura general',
       diagramTitle: 'Diagrama de arquitectura interactivo',
-      diagramHint: 'Haz clic en cualquier nodo para inspeccionar su rol, decisiones técnicas y stack.',
-      apiTitle: 'Inspector de endpoints OpenAPI',
-      apiHint: 'Contratos reales de AtrevidaBack (Go + Gin + PostgreSQL) con ejemplos de respuesta y comando curl.',
-      decisionsTitle: 'Decisiones técnicas clave y trade-offs',
-      outcomesTitle: 'Resultados y evidencia',
+      diagramHint: 'Haz clic en cualquier nodo para inspeccionar responsabilidades, decisiones y tecnologías.',
+      apiTitle: 'Inspector interactivo OpenAPI',
+      apiHint: 'Contratos reales de AtrevidaBack (Go + Gin + PostgreSQL) con payloads, respuestas y comando curl.',
+      decisionsTitle: 'Decisiones técnicas y trade-offs',
+      outcomesTitle: 'Resultados y evidencia verificable',
       nextProject: 'Siguiente caso de estudio',
     },
     experienceSection: {
-      kicker: 'Trayectoria y credenciales',
-      titleStart: 'Del análisis de datos al',
-      titleAccent: 'código en producción.',
-      bio1: 'Soy egresado de Ingeniería Informática por la Universidad Mayor de San Simón (UMSS) y Técnico en Programación de Aplicaciones (UCB). Trabajo en el cruce entre desarrollo backend, modelado relacional y procesamiento de datos en sistemas empresariales.',
-      bio2: 'Combino la construcción de APIs resilientes en Go, FastAPI y Spring Boot con formación certificada en Google Data Analytics y proyectos reproducibles de clustering en Python.',
+      kicker: 'TRAYECTORIA & CREDENCIALES',
+      titleStart: 'Experiencia práctica del dato al',
+      titleAccent: 'sistema empresarial.',
+      bio1: 'Egresado de Ingeniería Informática por la Universidad Mayor de San Simón (UMSS) y Técnico en Programación de Aplicaciones (UCB). Trabajo construyendo servicios backend mantenibles, modelando datos relacionales y optimizando cargas en entornos empresariales.',
+      bio2: 'Combino desarrollo en Go, FastAPI y Spring Boot con certificación en Google Data Analytics y experimentación reproducible de clustering ponderado en Python.',
       timelineHeading: 'Experiencia laboral',
       educationHeading: 'Formación académica',
-      certificationsHeading: 'Certificaciones verificables',
+      certCardBadge: 'CREDENCIALES VERIFICABLES',
+      certCardTitle: 'Datos & Comunicación Internacional',
       educationItems: [
         {
           title: 'Ingeniería Informática (Egresado)',
@@ -270,118 +366,155 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
         },
         {
           title: 'Técnico en Programación de Aplicaciones',
-          institution: 'Universidad Católica Boliviana San Pablo (UCB) · Cochabamba',
+          institution: 'Universidad Católica Boliviana San Pablo (UCB)',
           period: '2019',
         },
       ],
-      verifyLabel: 'Verificar credencial',
+      verifyLabel: 'Verificar certificado ↗',
     },
     stackSection: {
-      kicker: 'Stack técnico',
+      kicker: 'STACK TECNOLÓGICO',
       titleStart: 'Herramientas organizadas por',
-      titleAccent: 'especialidad.',
+      titleUnderline: 'dominio técnico.',
       description:
-        'En lugar de una lista plana de logos, agrupo las tecnologías según dónde las aplico: producción backend, modelado relacional, analítica/ML e infraestructura.',
-      coreBadge: 'Uso principal',
+        'Agrupadas según el rol que cumplen en arquitectura real: construcción de APIs, bases de datos relacionales, ciencia de datos e infraestructura.',
+    },
+    methodologySection: {
+      kicker: 'FORMA DE TRABAJO',
+      titleStart: 'De las reglas de negocio al',
+      titleUnderline: 'despliegue documentado.',
+      description:
+        'Proceso estructurado para entregar backends predecibles y análisis de datos que cualquier miembro del equipo pueda auditar y mantener.',
     },
     contactSection: {
-      kicker: 'Contacto',
-      titleStart: '¿Construimos algo',
-      titleAccent: 'sólido juntos?',
+      kicker: 'CONTACTO DIRECTO',
+      titleStart: '¿Buscas un perfil sólido en',
+      titleUnderline: 'Backend o Datos?',
       description:
-        'Disponible para roles de desarrollo backend (Go, Python/FastAPI, Java/Spring Boot) y proyectos de análisis o ciencia de datos en equipos remotos o híbridos.',
-      emailCta: 'Escribir por email',
-      cvCta: 'Descargar CV (1 pág.)',
-      locationLabel: 'Cochabamba, Bolivia · Trabajo remoto (UTC-4)',
+        'Disponible para integrarme a equipos de ingeniería en modalidad remota o híbrida, aportando en Go, Python (FastAPI / Data Science), Spring Boot y PostgreSQL.',
+      darkCardBadge: 'DISPONIBILIDAD INMEDIATA',
+      darkCardTitle: 'Contacto directo sin intermediarios',
+      darkCardCopy: 'Escríbeme por correo o LinkedIn para conversar sobre vacantes, pruebas técnicas o proyectos.',
+      emailCta: 'Enviar correo directo',
+      cvCta: 'Descargar CV (PDF 1 pág.)',
+      metaLocation: 'Ubicación base',
+      metaLocationValue: 'Cochabamba, Bolivia · Remoto (UTC-4)',
+      metaLangs: 'Idiomas de trabajo',
+      metaLangsValue: 'Español (Nativo) · Inglés C1 (EF SET 64/100)',
+      metaFocus: 'Especialidad',
+      metaFocusValue: 'Backend APIs · PostgreSQL · Data Science & Analytics',
     },
     footer: {
-      note: 'Diseñado y construido con Astro, TypeScript y React.',
-      backToTop: 'Arriba',
+      tagline: 'Ingeniero Informático enfocado en arquitectura backend, bases de datos relacionales y ciencia de datos reproducible.',
+      navTitle: 'Navegación',
+      linksTitle: 'Perfiles y documentos',
+      copyright: 'Construido con Astro, TypeScript y Tailwind CSS.',
+      backToTop: 'Volver arriba ↑',
     },
   },
   en: {
     metaTitle: 'Pablo Limachi · Backend & Data Engineering',
     metaDescription:
       'Engineering portfolio of Pablo Limachi — REST APIs in Go, FastAPI & Spring Boot, PostgreSQL data modeling, and applied data science.',
+    topBar: {
+      status: 'Status: Open to Backend & Data roles · Remote (UTC-4)',
+      cvShort: 'Résumé PDF (1p)',
+    },
     nav: {
-      projects: 'Case Studies',
+      projects: 'Projects',
       experience: 'Experience',
       stack: 'Stack',
+      methodology: 'Process',
       contact: 'Contact',
+      cta: 'Let’s talk',
     },
     hero: {
-      status: 'Open to Backend & Data roles · Remote',
-      eyebrow: 'Computer Engineering Graduate (UMSS) · Cochabamba, Bolivia',
-      titleFirst: 'Pablo',
-      titleAccent: 'Limachi.',
-      role: 'Backend engineering & applied data science.',
-      description:
-        'I design maintainable REST APIs in Go, FastAPI, and Spring Boot, relational architectures in PostgreSQL, and reproducible analytics and clustering pipelines in Python.',
+      badge: 'BACKEND ENGINEERING · DATA SCIENCE · BOLIVIA',
+      line1: 'Resilient backend',
+      swapWord: 'systems',
+      line2: '& applied data science.',
+      proximityLead:
+        'I build REST APIs in Go, FastAPI, and Spring Boot, design relational schemas in PostgreSQL, and engineer reproducible analytics and clustering pipelines.',
       primaryCta: 'Explore case studies',
       secondaryCta: 'Download résumé',
-      metricsLabel: 'Verifiable signal',
-      metrics: [
-        {
-          value: 'Go · Python · Java',
-          label: 'Backend & data stack',
-          detail: 'Gin, FastAPI, Spring Boot, PostgreSQL',
-        },
-        {
-          value: 'ENDE · Production',
-          label: 'Real-world delivery',
-          detail: 'PXP ERP, live APIs & batch data pipelines',
-        },
-        {
-          value: 'Google · EF SET C1',
-          label: 'Certifications',
-          detail: 'Data Analytics (2026) · English 64/100',
-        },
+      checks: [
+        'Live production APIs (Go + PostgreSQL)',
+        'ENDE Transmisión experience (PXP ERP)',
+        'Google Data Analytics Certificate (2026)',
+        'EF SET C1 English (64/100 verifiable)',
       ],
-      systemPanelTitle: 'profile.architecture',
-      systemPanelBadge: 'ONLINE',
-      systemLines: [
-        { key: 'core_focus', value: 'REST APIs · PostgreSQL · Data processing' },
-        { key: 'production', value: 'atrevida.fit (Go/Gin) · drawwwy.vercel.app (Go)' },
-        { key: 'data_science', value: 'ElectoCluster (LAPOP 2023 · 1,706 rows · 3 alg.)' },
-        { key: 'experience', value: 'ENDE Transmisión · Freelance (6m) · Neustart' },
-        { key: 'availability', value: 'Remote / Hybrid · Spanish (Native) · English (C1)' },
+      stackCaption: 'LAYERED ARCHITECTURE · HOVER TO INSPECT',
+    },
+    quickNav: {
+      label: 'WHAT WOULD YOU LIKE TO EXPLORE?',
+      cards: [
+        {
+          title: 'Case studies',
+          subtitle: 'Atrevida Fit, ElectoCluster & Drawwwy',
+          href: '#proyectos',
+        },
+        {
+          title: 'Work experience',
+          subtitle: 'ENDE Transmisión, Freelance & Neustart',
+          href: '#experiencia',
+        },
+        {
+          title: 'Domain tech stack',
+          subtitle: 'Go, FastAPI, PostgreSQL & Scikit-learn',
+          href: '#stack',
+        },
+        {
+          title: 'One-page résumé',
+          subtitle: 'Clean ATS-ready PDF download',
+          href: PROFILE.cvPathEn,
+          external: true,
+        },
       ],
     },
     projectsSection: {
-      kicker: 'Case studies',
-      titleStart: 'Applied engineering across',
-      titleAccent: 'real systems.',
+      kicker: 'CASE STUDIES & ENGINEERED SYSTEMS',
+      titleStart: 'Proven engineering across',
+      titleUnderline: 'real-world systems.',
       description:
-        'Each case study covers business context, technical trade-offs, and verifiable architecture. Flagship projects include live previews and dedicated deep-dive pages.',
-      featuredCta: 'Read case study',
-      archiveTitle: 'Additional backend systems',
+        'Production backends, applied data science suites, and relational platforms. Filter by track, open a quick preview, or dive into the interactive case study.',
+      filters: {
+        all: 'All projects',
+        'go-prod': 'Production & Go',
+        'data-ml': 'Data Science & ML',
+        'backend-platforms': 'Spring & Django',
+      },
+      quickView: 'Quick view',
+      fullCaseStudy: 'Case study',
+      inspectOverlay: 'Inspect project ↗',
       screensLabel: 'screens',
-      demoLabel: 'Live',
+      demoLabel: 'Live site',
       codeLabel: 'Code',
       backLabel: 'Backend',
       frontLabel: 'Frontend',
+      modalClose: 'Close preview',
     },
     caseStudyPage: {
-      backToHome: 'Back to portfolio',
+      backToHome: 'Back to all projects',
       problemTitle: 'Context & problem',
       architectureTitle: 'System architecture',
       diagramTitle: 'Interactive architecture diagram',
       diagramHint: 'Click any node to inspect its responsibilities, technical decisions, and stack.',
-      apiTitle: 'OpenAPI endpoint inspector',
-      apiHint: 'Real contracts from AtrevidaBack (Go + Gin + PostgreSQL) with sample responses and copyable curl commands.',
+      apiTitle: 'Interactive OpenAPI inspector',
+      apiHint: 'Real contracts from AtrevidaBack (Go + Gin + PostgreSQL) with payloads, responses, and curl snippets.',
       decisionsTitle: 'Key technical decisions & trade-offs',
-      outcomesTitle: 'Outcomes & evidence',
+      outcomesTitle: 'Outcomes & verifiable evidence',
       nextProject: 'Next case study',
     },
     experienceSection: {
-      kicker: 'Background & credentials',
-      titleStart: 'From data analysis to',
-      titleAccent: 'production code.',
-      bio1: 'I am a Computer Engineering graduate from Universidad Mayor de San Simón (UMSS) and an Application Programming Technician (UCB), working at the intersection of backend engineering, relational modeling, and enterprise data processing.',
-      bio2: 'I pair resilient Go, FastAPI, and Spring Boot APIs with the Google Data Analytics Professional Certificate and reproducible Python clustering projects.',
+      kicker: 'EXPERIENCE & CREDENTIALS',
+      titleStart: 'Hands-on delivery from data to',
+      titleAccent: 'enterprise systems.',
+      bio1: 'Computer Engineering graduate from Universidad Mayor de San Simón (UMSS) and Application Programming Technician (UCB), focused on maintainable backend services, relational modeling, and batch data optimization.',
+      bio2: 'I combine Go, FastAPI, and Spring Boot delivery with the Google Data Analytics Professional Certificate and reproducible weighted clustering research in Python.',
       timelineHeading: 'Work experience',
       educationHeading: 'Education',
-      certificationsHeading: 'Verifiable certifications',
+      certCardBadge: 'VERIFIABLE CREDENTIALS',
+      certCardTitle: 'Data Analytics & Global Communication',
       educationItems: [
         {
           title: 'Computer Engineering (Graduate)',
@@ -390,89 +523,114 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
         },
         {
           title: 'Application Programming Technician',
-          institution: 'Universidad Católica Boliviana San Pablo (UCB) · Cochabamba',
+          institution: 'Universidad Católica Boliviana San Pablo (UCB)',
           period: '2019',
         },
       ],
-      verifyLabel: 'Verify credential',
+      verifyLabel: 'Verify credential ↗',
     },
     stackSection: {
-      kicker: 'Tech stack',
-      titleStart: 'Tools organized by',
-      titleAccent: 'engineering domain.',
+      kicker: 'TECH STACK',
+      titleStart: 'Tools structured by',
+      titleUnderline: 'engineering domain.',
       description:
-        'Instead of a flat wall of icons, tools are grouped by where they deliver value: backend APIs, relational data, analytics/ML, and infrastructure.',
-      coreBadge: 'Core',
+        'Organized by architectural responsibility: API engineering, relational persistence, data science/BI, and delivery tooling.',
+    },
+    methodologySection: {
+      kicker: 'ENGINEERING PROCESS',
+      titleStart: 'From business invariants to',
+      titleUnderline: 'documented deployment.',
+      description:
+        'A disciplined workflow built around clean schemas, explicit API contracts, and reproducible data validation.',
     },
     contactSection: {
-      kicker: 'Contact',
-      titleStart: 'Let’s build something',
-      titleAccent: 'reliable together.',
+      kicker: 'DIRECT CONTACT',
+      titleStart: 'Looking for a strong engineer in',
+      titleUnderline: 'Backend or Data?',
       description:
-        'Open to backend engineering roles (Go, Python/FastAPI, Java/Spring Boot) and applied data science or analytics projects, remote or hybrid.',
-      emailCta: 'Send an email',
-      cvCta: 'Download résumé (1 page)',
-      locationLabel: 'Cochabamba, Bolivia · Remote-friendly (UTC-4)',
+        'Available for remote or hybrid engineering teams contributing across Go, Python (FastAPI / Data Science), Spring Boot, and PostgreSQL.',
+      darkCardBadge: 'OPEN TO OPPORTUNITIES',
+      darkCardTitle: 'Direct contact, zero friction',
+      darkCardCopy: 'Reach out via email or LinkedIn to discuss engineering roles, technical interviews, or collaborations.',
+      emailCta: 'Send direct email',
+      cvCta: 'Download résumé (1p PDF)',
+      metaLocation: 'Base location',
+      metaLocationValue: 'Cochabamba, Bolivia · Remote (UTC-4)',
+      metaLangs: 'Working languages',
+      metaLangsValue: 'Spanish (Native) · English C1 (EF SET 64/100)',
+      metaFocus: 'Core focus',
+      metaFocusValue: 'Backend APIs · PostgreSQL · Data Science & Analytics',
     },
     footer: {
-      note: 'Designed and built with Astro, TypeScript, and React.',
-      backToTop: 'Top',
+      tagline: 'Computer Engineer specializing in backend architecture, relational databases, and reproducible data science.',
+      navTitle: 'Navigation',
+      linksTitle: 'Profiles & résumé',
+      copyright: 'Engineered with Astro, TypeScript, and Tailwind CSS.',
+      backToTop: 'Back to top ↑',
     },
   },
-};
+} as const;
 
 export const EXPERIENCE: Record<Locale, ExperienceItem[]> = {
   es: [
     {
       period: 'Jun 2026 – Ago 2026',
-      role: 'Ayudante de Desarrollo de Software (Pasantía)',
+      duration: '3 meses',
+      role: 'Ayudante de Desarrollo de Software — Pasantía',
       company: 'ENDE Transmisión',
       location: 'Cochabamba, Bolivia',
       summary:
-        'Desarrollo y mantenimiento de sistemas complementarios con FastAPI, Go, React y Expo; análisis de lógica de negocio sobre un ERP empresarial (PXP), gestión en PostgreSQL y optimización de procesos de carga y procesamiento de datos.',
+        'Desarrollo y mantenimiento de sistemas complementarios utilizando FastAPI, Go, React y Expo; análisis de lógica de negocio sobre un sistema ERP empresarial (PXP), administración de PostgreSQL y optimización de procesos de carga y procesamiento de datos.',
       stack: ['FastAPI', 'Go', 'PostgreSQL', 'ERP PXP', 'React', 'Expo'],
+      highlight: true,
     },
     {
       period: 'Jul 2025 – Dic 2025',
-      role: 'Junior Backend Developer',
-      company: 'Freelance',
+      duration: '6 meses',
+      role: 'Junior Backend Developer — Freelance',
+      company: 'Proyectos Remotos',
       location: 'Remoto · Cochabamba',
       summary:
-        'Desarrollo y adaptación de servicios backend en Spring Boot y Express, administración de PostgreSQL y MySQL, y diseño/optimización de flujos de carga y procesamiento de datos por lotes.',
+        'Desarrollo y adaptación de servicios backend en Spring Boot y Express, diseño/mantenimiento de bases de datos relacionales PostgreSQL y MySQL, y optimización de flujos de carga y procesamiento de datos por lotes.',
       stack: ['Spring Boot', 'Express', 'PostgreSQL', 'MySQL', 'Batch Processing'],
     },
     {
       period: 'Mar 2022 – Jun 2022',
-      role: 'Desarrollador de Software Junior (Pasantía)',
+      duration: '4 meses',
+      role: 'Desarrollador de Software Junior — Pasantía',
       company: 'Neustart',
       location: 'Cochabamba, Bolivia',
       summary:
-        'Análisis de requerimientos, modelado relacional de bases de datos y desarrollo de consultas SQL y procedimientos almacenados.',
+        'Análisis de requerimientos funcionales, modelado relacional de bases de datos y programación de consultas SQL y procedimientos almacenados.',
       stack: ['SQL', 'Modelado Relacional', 'Stored Procedures'],
     },
   ],
   en: [
     {
       period: 'Jun 2026 – Aug 2026',
+      duration: '3 months',
       role: 'Software Development Intern',
       company: 'ENDE Transmisión',
       location: 'Cochabamba, Bolivia',
       summary:
-        'Built and maintained complementary systems using FastAPI, Go, React, and Expo; supported business logic on an enterprise ERP (PXP), maintained PostgreSQL databases, and optimized data loading and processing pipelines.',
+        'Built and maintained complementary systems using FastAPI, Go, React, and Expo; analyzed business logic on an enterprise ERP (PXP), managed PostgreSQL schemas, and optimized data loading and processing pipelines.',
       stack: ['FastAPI', 'Go', 'PostgreSQL', 'PXP ERP', 'React', 'Expo'],
+      highlight: true,
     },
     {
       period: 'Jul 2025 – Dec 2025',
-      role: 'Junior Backend Developer',
-      company: 'Freelance',
+      duration: '6 months',
+      role: 'Junior Backend Developer — Freelance',
+      company: 'Remote Client Work',
       location: 'Remote · Cochabamba',
       summary:
-        'Built and adapted backend services in Spring Boot and Express, maintained PostgreSQL and MySQL schemas, and optimized batch data loading and processing workflows.',
+        'Developed and adapted backend services in Spring Boot and Express, maintained PostgreSQL and MySQL databases, and optimized batch data loading and processing workflows.',
       stack: ['Spring Boot', 'Express', 'PostgreSQL', 'MySQL', 'Batch Processing'],
     },
     {
       period: 'Mar 2022 – Jun 2022',
-      role: 'Junior Software Developer (Intern)',
+      duration: '4 months',
+      role: 'Junior Software Developer — Intern',
       company: 'Neustart',
       location: 'Cochabamba, Bolivia',
       summary:
@@ -488,13 +646,13 @@ export const CERTIFICATIONS: Record<Locale, CertificationItem[]> = {
       date: 'Oct 2026',
       title: 'Google Data Analytics Professional Certificate',
       issuer: 'Google · Coursera',
-      detail: 'SQL, Python, limpieza y análisis de datos, visualización y casos de estudio aplicados.',
+      detail: 'SQL, Python, limpieza y transformación de datos, visualización y casos de estudio.',
     },
     {
       date: 'Sept 2026',
       title: 'EF SET English Certificate — C1 (64/100)',
       issuer: 'EF Standard English Test · Competencia laboral B1–B2',
-      detail: 'Certificado internacional verificable de comprensión lectora y auditiva en inglés.',
+      detail: 'Evaluación internacional verificable de comprensión lectora y auditiva.',
       url: 'https://cert.efset.org/24R8dq',
     },
   ],
@@ -503,13 +661,13 @@ export const CERTIFICATIONS: Record<Locale, CertificationItem[]> = {
       date: 'Oct 2026',
       title: 'Google Data Analytics Professional Certificate',
       issuer: 'Google · Coursera',
-      detail: 'SQL, Python, data cleaning, analysis, visualization, and applied capstone case studies.',
+      detail: 'SQL, Python, data cleaning, analysis, visualization, and capstone case studies.',
     },
     {
       date: 'Sep 2026',
       title: 'EF SET English Certificate — C1 (64/100)',
       issuer: 'EF Standard English Test · Working proficiency B1–B2',
-      detail: 'Verifiable international English assessment for technical reading and listening.',
+      detail: 'Verifiable international assessment of reading and listening comprehension.',
       url: 'https://cert.efset.org/24R8dq',
     },
   ],
@@ -519,94 +677,84 @@ export const STACK_CATEGORIES: Record<Locale, StackCategory[]> = {
   es: [
     {
       title: 'Backend & APIs',
-      subtitle: 'Servicios REST, concurrencia, contratos OpenAPI y reglas de negocio',
+      subtitle: 'Servicios REST, concurrencia, autenticación y sistemas ERP',
       items: [
-        { name: 'Go (Gin)', focus: 'core' },
-        { name: 'Python (FastAPI)', focus: 'core' },
-        { name: 'Java (Spring Boot)', focus: 'core' },
-        { name: 'Django', focus: 'secondary' },
-        { name: 'Express / Node.js', focus: 'secondary' },
-        { name: 'Laravel / PHP', focus: 'secondary' },
+        { name: 'Go (Gin)', level: 'Producción', detail: 'APIs REST, concurrencia & Swaggo', primary: true },
+        { name: 'Python (FastAPI)', level: 'Producción', detail: 'Servicios ágiles & sistemas ENDE', primary: true },
+        { name: 'Java (Spring Boot)', level: 'Avanzado', detail: 'Arquitectura en capas & DTOs', primary: true },
+        { name: 'Django / Express', level: 'Aplicado', detail: 'APIs geolocalizadas & servicios web' },
       ],
     },
     {
-      title: 'Bases de Datos',
-      subtitle: 'Modelado relacional, integridad histórica, consultas y batch processing',
+      title: 'Bases de Datos & Procesamiento',
+      subtitle: ' Integridad relacional, snapshots históricos y cargas por lotes',
       items: [
-        { name: 'PostgreSQL', focus: 'core' },
-        { name: 'SQL / Procedimientos', focus: 'core' },
-        { name: 'MySQL', focus: 'secondary' },
-        { name: 'SQL Server', focus: 'secondary' },
-        { name: 'MongoDB', focus: 'secondary' },
+        { name: 'PostgreSQL', level: 'Principal', detail: 'Modelado, índices, snapshots & funciones', primary: true },
+        { name: 'SQL & Batch', level: 'Avanzado', detail: 'Consultas complejas & carga por lotes', primary: true },
+        { name: 'MySQL / SQL Server', level: 'Avanzado', detail: 'Mantenimiento relacional & migraciones' },
+        { name: 'MongoDB', level: 'Intermedio', detail: 'Colecciones documentales' },
       ],
     },
     {
-      title: 'Data Science & BI',
-      subtitle: 'Clustering ponderado, limpieza de datos, visualización y reproducibilidad',
+      title: 'Data Science & Analytics',
+      subtitle: 'Clustering ponderado, sensibilidad de parámetros y BI',
       items: [
-        { name: 'Pandas & NumPy', focus: 'core' },
-        { name: 'Scikit-learn', focus: 'core' },
-        { name: 'Streamlit', focus: 'core' },
-        { name: 'Power BI', focus: 'secondary' },
-        { name: 'Tableau', focus: 'secondary' },
+        { name: 'Pandas & NumPy', level: 'Principal', detail: 'Limpieza, imputación & detección IQR', primary: true },
+        { name: 'Scikit-learn', level: 'Avanzado', detail: 'WKMedoids, W-Hierarchical & W-DBSCAN', primary: true },
+        { name: 'Streamlit', level: 'Avanzado', detail: 'Interfaces analíticas reproducibles', primary: true },
+        { name: 'Power BI & Tableau', level: 'Aplicado', detail: 'Dashboards e indicadores ejecutivos' },
       ],
     },
     {
-      title: 'Frontend, Infra & Calidad',
-      subtitle: 'Documentación viva, flujos versionados y clientes web modernos',
+      title: 'Calidad, Dev & Clientes',
+      subtitle: 'Contratos vivos, control de versiones e interfaces modernas',
       items: [
-        { name: 'Git & Git Hooks', focus: 'core' },
-        { name: 'OpenAPI / Swagger', focus: 'core' },
-        { name: 'Docker & Linux', focus: 'core' },
-        { name: 'TypeScript & React', focus: 'secondary' },
-        { name: 'Expo / Postman', focus: 'secondary' },
+        { name: 'OpenAPI / Swagger', level: 'Principal', detail: 'Automatizado con pre-commit hooks', primary: true },
+        { name: 'Git & Linux', level: 'Avanzado', detail: 'Flujos por ramas, hooks & despliegue', primary: true },
+        { name: 'Docker & Postman', level: 'Aplicado', detail: 'Entornos reproducibles & pruebas API' },
+        { name: 'React, TS & Expo', level: 'Aplicado', detail: 'Integración full-stack web y móvil' },
       ],
     },
   ],
   en: [
     {
       title: 'Backend & APIs',
-      subtitle: 'REST services, concurrency, OpenAPI contracts & business rules',
+      subtitle: 'REST services, concurrency, auth & enterprise ERP workflows',
       items: [
-        { name: 'Go (Gin)', focus: 'core' },
-        { name: 'Python (FastAPI)', focus: 'core' },
-        { name: 'Java (Spring Boot)', focus: 'core' },
-        { name: 'Django', focus: 'secondary' },
-        { name: 'Express / Node.js', focus: 'secondary' },
-        { name: 'Laravel / PHP', focus: 'secondary' },
+        { name: 'Go (Gin)', level: 'Production', detail: 'REST APIs, concurrency & Swaggo', primary: true },
+        { name: 'Python (FastAPI)', level: 'Production', detail: 'High-speed services & ENDE tooling', primary: true },
+        { name: 'Java (Spring Boot)', level: 'Advanced', detail: 'Layered architecture & DTO contracts', primary: true },
+        { name: 'Django / Express', level: 'Applied', detail: 'Geolocation APIs & web services' },
       ],
     },
     {
-      title: 'Databases',
-      subtitle: 'Relational modeling, historical integrity, SQL queries & batch jobs',
+      title: 'Databases & Data Processing',
+      subtitle: 'Relational integrity, historical snapshots & batch jobs',
       items: [
-        { name: 'PostgreSQL', focus: 'core' },
-        { name: 'SQL / Stored Procs', focus: 'core' },
-        { name: 'MySQL', focus: 'secondary' },
-        { name: 'SQL Server', focus: 'secondary' },
-        { name: 'MongoDB', focus: 'secondary' },
+        { name: 'PostgreSQL', level: 'Core', detail: 'Modeling, indexing, snapshots & procs', primary: true },
+        { name: 'SQL & Batch', level: 'Advanced', detail: 'Query tuning & batch pipelines', primary: true },
+        { name: 'MySQL / SQL Server', level: 'Advanced', detail: 'Relational schemas & maintenance' },
+        { name: 'MongoDB', level: 'Intermediate', detail: 'Document data stores' },
       ],
     },
     {
-      title: 'Data Science & BI',
-      subtitle: 'Weighted clustering, data cleaning, visualization & reproducibility',
+      title: 'Data Science & Analytics',
+      subtitle: 'Weighted clustering, parameter sensitivity & BI',
       items: [
-        { name: 'Pandas & NumPy', focus: 'core' },
-        { name: 'Scikit-learn', focus: 'core' },
-        { name: 'Streamlit', focus: 'core' },
-        { name: 'Power BI', focus: 'secondary' },
-        { name: 'Tableau', focus: 'secondary' },
+        { name: 'Pandas & NumPy', level: 'Core', detail: 'Cleaning, imputation & IQR outliers', primary: true },
+        { name: 'Scikit-learn', level: 'Advanced', detail: 'WKMedoids, W-Hierarchical & W-DBSCAN', primary: true },
+        { name: 'Streamlit', level: 'Advanced', detail: 'Interactive reproducible ML suites', primary: true },
+        { name: 'Power BI & Tableau', level: 'Applied', detail: 'Business dashboards & reporting' },
       ],
     },
     {
-      title: 'Frontend, Infra & Quality',
-      subtitle: 'Living API docs, versioned workflows & modern web clients',
+      title: 'Quality, Dev & Clients',
+      subtitle: 'Living API contracts, Git automation & modern UI clients',
       items: [
-        { name: 'Git & Git Hooks', focus: 'core' },
-        { name: 'OpenAPI / Swagger', focus: 'core' },
-        { name: 'Docker & Linux', focus: 'core' },
-        { name: 'TypeScript & React', focus: 'secondary' },
-        { name: 'Expo / Postman', focus: 'secondary' },
+        { name: 'OpenAPI / Swagger', level: 'Core', detail: 'Auto-synced via Git hooks', primary: true },
+        { name: 'Git & Linux', level: 'Advanced', detail: 'Branch workflows, hooks & servers', primary: true },
+        { name: 'Docker & Postman', level: 'Applied', detail: 'Containerized setups & API testing' },
+        { name: 'React, TS & Expo', level: 'Applied', detail: 'Web and mobile client integration' },
       ],
     },
   ],
@@ -617,31 +765,33 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
     {
       slug: 'atrevida-fit',
       order: '01',
+      category: 'go-prod',
       title: 'Atrevida Fit',
-      badge: 'Producción',
+      badge: 'Producción · Go',
       role: 'Backend Developer',
-      period: 'Abr 2026 – Actualidad',
+      period: 'Abr 2026 – Presente',
       featured: true,
       summary:
-        'API REST en producción (Go + Gin + PostgreSQL) que reemplazó la operación en Google Sheets para gestionar reservas multi-local, tratamientos, promociones con snapshots y datos históricos.',
+        'API REST en producción (Go + Gin + PostgreSQL) que reemplazó Google Sheets para gestionar reservas multi-local, tratamientos, pagos, combos con snapshots e información histórica.',
       highlights: [
-        'Migración operativa de Google Sheets a PostgreSQL con snapshots de precios y servicios en combos.',
-        'Control de acceso por rol (admin_sys), borrado lógico y hooks Git que regeneran Swagger en cada commit.',
+        'Migración operativa de Google Sheets a PostgreSQL con snapshots de precios en promociones.',
+        'RBAC (admin_sys), borrado lógico y hooks Git que regeneran Swagger en cada commit.',
+        'Optimización de consultas y procedimientos para calendario multi-sede.',
       ],
-      tech: ['Go', 'Gin', 'PostgreSQL', 'Swagger (swaggo)', 'Git Hooks'],
+      tech: ['Go', 'Gin', 'PostgreSQL', 'Swagger', 'Git Hooks'],
       live: 'https://www.atrevida.fit/',
       github: 'https://github.com/Oxtrum/AtrevidaBack',
       previews: [
         {
           label: 'Sitio en producción',
           src: '/previews/atrevida-fit.png',
-          caption: 'atrevida.fit — sitio en producción respaldado por la API REST en Go + PostgreSQL.',
+          caption: 'atrevida.fit — plataforma en producción conectada a la API REST en Go + PostgreSQL.',
         },
       ],
       problem:
         'La operación de citas, catálogo y promociones dependía de Google Sheets, generando riesgo de inconsistencias entre múltiples locales y dificultando el seguimiento histórico de precios cuando un combo o tratamiento cambiaba.',
       architectureSummary:
-        'Se diseñó una API REST modular en Go con Gin sobre PostgreSQL, separando rutas operativas bajo /bd/* de endpoints legacy deprecados, protegiendo escritura administrativa mediante RBAC (admin_sys) y automatizando los contratos OpenAPI en el propio flujo de Git.',
+        'API REST modular en Go con Gin sobre PostgreSQL que separa rutas activas (/bd/*) de endpoints legacy deprecados, protege mutaciones con RBAC (admin_sys) y automatiza OpenAPI dentro del flujo Git.',
       decisions: [
         {
           title: 'Snapshots en promociones en lugar de referencias mutables',
@@ -656,24 +806,24 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
         {
           title: 'Swagger sincronizado vía Git Hooks (.githooks/)',
           detail:
-            'Hooks versionados pre-commit y pre-push regeneran automáticamente docs/ con swaggo y bloquean pushes desactualizados, garantizando que la documentación nunca mienta.',
+            'Hooks versionados pre-commit y pre-push regeneran automáticamente docs/ con swaggo y bloquean pushes desactualizados.',
         },
       ],
       outcomes: [
-        'API en producción respaldando atrevida.fit con contratos OpenAPI siempre al día.',
-        'Transición limpia desde endpoints legacy de Google Sheets hacia almacenamiento relacional en PostgreSQL.',
-        'Reglas explícitas en el repositorio (AGENTS.md y copilot-instructions.md) para mantener disciplina de documentación.',
+        'API activa en producción respaldando atrevida.fit con contratos OpenAPI siempre sincronizados.',
+        'Transición limpia desde Google Sheets hacia almacenamiento relacional en PostgreSQL.',
+        'Reglas explícitas en el repositorio (AGENTS.md) para mantener disciplina de documentación.',
       ],
       diagram: {
-        caption: 'Topología simplificada del backend de Atrevida Fit',
+        caption: 'Topología de producción · Atrevida Fit',
         nodes: [
           {
             id: 'web',
             label: 'Cliente Web',
             sublabel: 'atrevida.fit',
             layer: 'client',
-            summary: 'Sitio en producción que consume el catálogo público, combos vigentes y calendario de reservas.',
-            decisions: ['Consumo desacoplado contra contratos OpenAPI generados automáticamente.'],
+            summary: 'Plataforma web pública que consume catálogo, combos activos y calendario de reservas.',
+            decisions: ['Integración desacoplada guiada por especificación OpenAPI autogenerada.'],
             tech: ['HTTPS', 'REST JSON'],
           },
           {
@@ -681,22 +831,22 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
             label: 'API Go + Gin',
             sublabel: 'AtrevidaBack',
             layer: 'service',
-            summary: 'Núcleo de reglas de negocio: reservas, servicios, locales, promociones y validación de rol admin_sys.',
+            summary: 'Motor de negocio para reservas, locales, tratamientos, promociones y control admin_sys.',
             decisions: [
-              'Separación explícita entre endpoints activos (/bd/*) y legacy deprecados.',
-              'Middleware RBAC para operaciones de creación/edición de combos.',
+              'Frontera explícita entre rutas /bd/* y endpoints legacy.',
+              'Middleware RBAC para proteger escritura administrativa.',
             ],
             tech: ['Go', 'Gin', 'RBAC admin_sys'],
           },
           {
             id: 'db',
             label: 'PostgreSQL',
-            sublabel: 'Persistencia relacional',
+            sublabel: 'Modelo relacional',
             layer: 'data',
-            summary: 'Esquema normalizado para locales, servicios, reservas, pagos, combos y snapshots históricos.',
+            summary: 'Esquema normalizado de reservas, pagos, locales y snapshots históricos de promociones.',
             decisions: [
-              'Snapshots de líneas y totales en promociones.',
-              'Soft delete para preservar historial operativo.',
+              'Snapshots inmutables de servicios y totales en combos.',
+              'Soft delete para preservar auditoría histórica.',
             ],
             tech: ['PostgreSQL', 'SQL', 'Snapshots'],
           },
@@ -705,10 +855,10 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
             label: 'Swagger + Git Hooks',
             sublabel: '.githooks + swaggo',
             layer: 'ops',
-            summary: 'Automatización local y en push que regenera /swagger/index.html ante cualquier cambio de contrato.',
+            summary: 'Automatización en commit y push que mantiene /swagger/index.html siempre fiel al código.',
             decisions: [
-              'pre-commit regenera docs/ y lo incluye en el commit.',
-              'pre-push bloquea envíos con documentación desincronizada.',
+              'pre-commit regenera docs/ y la versiona.',
+              'pre-push impide subir cambios con contratos desfasados.',
             ],
             tech: ['Swaggo', 'OpenAPI', 'Git Hooks'],
           },
@@ -775,7 +925,7 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
   "total_calculado": 420.0
 }`,
           curlExample: 'curl -X POST "https://api.atrevida.fit/bd/combos" -H "Authorization: Bearer <admin_sys_token>" -H "Content-Type: application/json" -d \'{"nombre":"Promo Primavera"}\'',
-          engineeringNote: 'Protegido por rol admin_sys; los endpoints PUT /bd/combos/:id/servicios recalculan totales de forma atómica.',
+          engineeringNote: 'Protegido por rol admin_sys; los endpoints PUT recalculan totales de forma atómica.',
         },
         {
           method: 'DELETE',
@@ -796,77 +946,79 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
     {
       slug: 'electocluster',
       order: '02',
+      category: 'data-ml',
       title: 'ElectoCluster',
-      badge: 'Data Science',
+      badge: 'Data Science · UMSS',
       role: 'Data Science & ML Developer',
       period: '2025 – 2026',
       featured: true,
       summary:
         'Entorno de experimentación en Streamlit para segmentación electoral con ponderación demográfica sobre 1.706 registros y 28 variables del dataset LAPOP Bolivia 2023.',
       highlights: [
-        'Comparativa reproducible de 3 algoritmos ponderados: WKMedoids, W-Hierarchical y W-DBSCAN.',
-        'Pipeline configurable (limpieza, IQR, sensibilidad de pesos) y batería automatizada de validación.',
+        'Comparativa reproducible de WKMedoids, W-Hierarchical Clustering y W-DBSCAN.',
+        'Pipeline configurable (limpieza, imputación, outliers IQR y sensibilidad de pesos).',
+        'Suite automatizada validate_iteration5.py y perfiles semánticos en puntos porcentuales.',
       ],
-      tech: ['Python', 'Scikit-learn', 'Pandas', 'Streamlit', 'Clustering Ponderado'],
+      tech: ['Python', 'Scikit-learn', 'Pandas', 'Streamlit', 'Clustering'],
       github: 'https://github.com/PHansLM/electocluster',
       previews: [
         {
           label: 'Inicio',
-          src: { dark: '/previews/electocluster-home-dark.jpg', light: '/previews/electocluster-home-light.jpg' },
+          src: '/previews/electocluster-home-light.jpg',
           caption: 'Flujo de 5 etapas sobre LAPOP Bolivia 2023 (1.706 registros · 28 variables · 3 algoritmos).',
         },
         {
           label: 'Pipeline',
-          src: { dark: '/previews/electocluster-pipeline-dark.png', light: '/previews/electocluster-pipeline-light.png' },
-          caption: 'Configuración interactiva de limpieza, imputación, feature engineering y detección de outliers (IQR).',
+          src: '/previews/electocluster-pipeline-light.png',
+          caption: 'Configuración interactiva de limpieza, imputación, feature engineering y outliers (IQR).',
         },
         {
           label: 'Distribución',
-          src: { dark: '/previews/electocluster-distribucion-dark.png', light: '/previews/electocluster-distribucion-light.png' },
-          caption: 'Comparativa categórica por cluster frente a la población total con diferencia en puntos porcentuales.',
+          src: '/previews/electocluster-distribucion-light.png',
+          caption: 'Comparativa categórica por cluster frente al total analizado con diferencia en puntos porcentuales.',
         },
         {
           label: 'Medias',
-          src: { dark: '/previews/electocluster-medias-dark.png', light: '/previews/electocluster-medias-light.png' },
-          caption: 'Estadísticas descriptivas por cluster y gráfico de diferencia de medias frente al total analizado.',
+          src: '/previews/electocluster-medias-light.png',
+          caption: 'Estadísticas descriptivas por cluster y diferencia de medias frente a la población total.',
         },
       ],
       problem:
-        'Los algoritmos de clustering estándar tratan todas las variables por igual y suelen producir rankings engañosos al comparar métodos basados en partición frente a métodos basados en densidad con ruido (como DBSCAN) sobre encuestas reales con valores faltantes.',
+        'Los algoritmos de clustering estándar tratan todas las variables por igual y producen rankings engañosos al mezclar métodos de partición con métodos basados en densidad y ruido (DBSCAN) sobre encuestas reales con valores faltantes.',
       architectureSummary:
-        'Se construyó una arquitectura modular en Python (preprocesamiento, ponderación, algoritmos y reportería) expuesta en una aplicación Streamlit de 5 pasos con trazabilidad completa de parámetros y suite automatizada de pruebas.',
+        'Pipeline modular en Python (preprocesamiento, ponderación, clustering y reportería) expuesto en una interfaz Streamlit de 5 etapas con trazabilidad completa y suite automatizada de validación.',
       decisions: [
         {
-          title: 'No forzar un ranking global entre métricas incompatibles',
+          title: 'Sin ranking global engañoso entre métricas incompatibles',
           detail:
-            'W-DBSCAN conserva su propia población evaluada y porcentaje de ruido; la interfaz expone cobertura y ruido de forma transparente en lugar de comparar siluetas sobre universos distintos.',
+            'W-DBSCAN conserva su propio espacio y porcentaje de ruido; la interfaz reporta cobertura y ruido con transparencia metodológica.',
         },
         {
-          title: 'Batería canónica reproducible (validate_iteration5.py)',
+          title: 'Validación reproducible (validate_iteration5.py)',
           detail:
-            'Se automatizaron modos --quick, --sample, --full y --streamlit para validar contratos de módulos, sensibilidad de pesos y hashes de resultados.',
+            'Modos --quick, --sample, --full y --streamlit verifican contratos de módulos, sensibilidad de pesos y carga de vistas.',
         },
         {
-          title: 'Interpretación semántica orientada a analistas',
+          title: 'Perfiles semánticos legibles para toma de decisiones',
           detail:
-            'Cada cluster se traduce en diferencias en puntos porcentuales y desviación de medias respecto al total poblacional para facilitar lectura no técnica.',
+            'Traduce cada cluster en diferencias en puntos porcentuales y desviación de medias frente al total poblacional.',
         },
       ],
       outcomes: [
-        'Trabajo de Grado UMSS 2026 con evidencia metodológica reproducible sobre 1.706 registros reales de LAPOP.',
-        'Aplicación interactiva completa en modo oscuro y claro con exportación de resultados consolidados en results/suites/.',
-        'Pruebas de sensibilidad de pesos documentadas con métricas ARI, geometrías y cobertura/ruido.',
+        'Trabajo de Grado UMSS 2026 con evidencia reproducible sobre 1.706 registros reales de LAPOP.',
+        'Interfaz completa en Streamlit con exportación de baterías canónicas en results/suites/.',
+        'Experimentos documentados de sensibilidad de pesos con métricas ARI, geometrías y cobertura.',
       ],
       diagram: {
-        caption: 'Pipeline de datos y experimentación de ElectoCluster',
+        caption: 'Pipeline experimental · ElectoCluster',
         nodes: [
           {
             id: 'lapop',
-            label: 'Dataset LAPOP 2023',
+            label: 'LAPOP Bolivia 2023',
             sublabel: '1.706 reg · 28 vars',
             layer: 'data',
-            summary: 'Encuesta del Barómetro de las Américas Bolivia 2023 en formato .dta excluido de Git por licencia.',
-            decisions: ['Separación estricta entre datos crudos (data/raw) y normalizados (data/processed).'],
+            summary: 'Encuesta oficial del Barómetro de las Américas procesada desde archivo .dta sin versionar datos sensibles.',
+            decisions: ['Separación estricta entre data/raw y data/processed.'],
             tech: ['LAPOP .dta', 'CSV'],
           },
           {
@@ -874,8 +1026,8 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
             label: 'Preprocesamiento',
             sublabel: 'Limpieza + IQR',
             layer: 'service',
-            summary: 'Validación de rangos, imputación de faltantes, ingeniería de variables derivadas y señalización de outliers IQR.',
-            decisions: ['Los outliers se reportan sin eliminarse silenciosamente para preservar transparencia.'],
+            summary: 'Validación de rangos, imputación de faltantes, índices compuestos y detección IQR.',
+            decisions: ['Los outliers se señalan en el reporte sin borrarlos silenciosamente.'],
             tech: ['Pandas', 'NumPy', 'IQR'],
           },
           {
@@ -883,40 +1035,42 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
             label: 'Motor Ponderado',
             sublabel: '3 algoritmos',
             layer: 'service',
-            summary: 'Ejecución individual o batería canónica con WKMedoids, W-Hierarchical Clustering y W-DBSCAN.',
-            decisions: ['Sensibilidad de pesos fijando parámetros y conservando métricas propias para W-DBSCAN.'],
+            summary: 'Ejecución individual o batería canónica con WKMedoids, W-Hierarchical y W-DBSCAN.',
+            decisions: ['Análisis de sensibilidad de pesos fijando hiperparámetros.'],
             tech: ['Scikit-learn', 'WKMedoids', 'W-DBSCAN'],
           },
           {
             id: 'ui',
-            label: 'Streamlit + Tests',
-            sublabel: '5 páginas + CI local',
+            label: 'Streamlit + Suite',
+            sublabel: '5 vistas + tests',
             layer: 'client',
-            summary: 'Interfaz interactiva (dark/light) para explorar perfiles semánticos y script validate_iteration5.py.',
-            decisions: ['Validación automatizada de contratos y carga de páginas Streamlit.'],
+            summary: 'Explorador visual de perfiles electorales respaldado por validate_iteration5.py.',
+            decisions: ['Verificación automatizada de contratos y resultados canónicos.'],
             tech: ['Streamlit', 'validate_iteration5.py'],
           },
         ],
         edges: [
           { from: 'lapop', to: 'prep', label: 'Ingesta' },
           { from: 'prep', to: 'cluster', label: 'Matriz ponderada' },
-          { from: 'cluster', to: 'ui', label: 'Suites y perfiles' },
+          { from: 'cluster', to: 'ui', label: 'Perfiles y métricas' },
         ],
       },
     },
     {
       slug: 'drawwwy',
       order: '03',
+      category: 'go-prod',
       title: 'Drawwwy',
-      badge: 'Backend · Go',
+      badge: 'Desplegado · Go',
       role: 'Backend Developer',
-      period: 'Jun 2026 – Actualidad',
+      period: 'Jun 2026 – Presente',
       featured: true,
       summary:
-        'Plataforma web para modelar arquitecturas y diagramas, impulsada por una API REST en Go con manejo de concurrencia, persistencia de tableros en PostgreSQL y Google OAuth.',
+        'Plataforma web para diseñar arquitecturas y diagramas visuales, respaldada por API REST en Go con control de concurrencia, PostgreSQL y Google OAuth.',
       highlights: [
         'Manejo de concurrencia y persistencia relacional de tableros en Go + PostgreSQL.',
-        'Optimización de consultas y componentes backend orientados a rendimiento con Google OAuth.',
+        'Autenticación con Google OAuth 2.0 y separación limpia entre repos Back/Front.',
+        'Optimización de consultas y componentes backend orientados a baja latencia.',
       ],
       tech: ['Go', 'PostgreSQL', 'Concurrencia', 'Google OAuth', 'React'],
       live: 'https://drawwwy.vercel.app/',
@@ -924,171 +1078,193 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
       githubFront: 'https://github.com/Oxtrum/Drawwwy-Front',
       previews: [
         {
-          label: 'App en vivo',
+          label: 'App desplegada',
           src: '/previews/drawwwy.png',
-          caption: 'drawwwy.vercel.app — panel de tableros conectado a la API en Go + PostgreSQL.',
+          caption: 'drawwwy.vercel.app — gestor de tableros conectado al backend en Go + PostgreSQL.',
         },
       ],
       problem:
-        'Proveer un backend de baja latencia para un editor visual de diagramas que permita persistir tableros por usuario de forma segura y soportar operaciones concurrentes sin corromper estado.',
+        'Construir un backend ágil para un editor visual de diagramas que garantice consistencia ante guardados concurrentes y persistencia segura por cuenta.',
       architectureSummary:
-        'Arquitectura desacoplada entre cliente React desplegado en Vercel y servidor REST en Go respaldado por PostgreSQL y autenticación OAuth 2.0 con Google.',
+        'Arquitectura desacoplada con cliente React en Vercel y API REST dedicada en Go conectada a PostgreSQL y Google OAuth.',
       decisions: [
         {
-          title: 'Separación estricta de repositorios y contratos',
-          detail:
-            'Drawwwy-Back (Go) y Drawwwy-Front (React) evolucionan con despliegues independientes y contratos JSON bien delimitados.',
+          title: 'Repositorios y despliegues independientes',
+          detail: 'Drawwwy-Back (Go) y Drawwwy-Front (React) se comunican mediante contratos JSON explícitos.',
         },
         {
-          title: 'Control de concurrencia y optimización de consultas',
-          detail:
-            'Se diseñó la capa de persistencia en Go + PostgreSQL cuidando operaciones concurrentes de guardado y lecturas rápidas de tableros.',
+          title: 'Concurrencia y consultas optimizadas en Go',
+          detail: 'Control de acceso concurrente a tableros y consultas SQL afinadas para carga inmediata.',
         },
       ],
       outcomes: [
-        'Aplicación funcional desplegada públicamente en drawwwy.vercel.app.',
-        'Código abierto y auditable tanto en el repositorio backend como en el frontend.',
+        'Plataforma desplegada públicamente en drawwwy.vercel.app.',
+        'Repositorios públicos separados para auditar tanto servidor en Go como cliente en React.',
       ],
       diagram: {
-        caption: 'Arquitectura desacoplada de Drawwwy',
+        caption: 'Arquitectura desacoplada · Drawwwy',
         nodes: [
           {
             id: 'front',
             label: 'Drawwwy Front',
             sublabel: 'React · Vercel',
             layer: 'client',
-            summary: 'Lienzo interactivo para modelar diagramas y gestionar tableros por usuario.',
+            summary: 'Editor visual interactivo de diagramas y panel de tableros por usuario.',
             decisions: ['Despliegue continuo independiente en Vercel.'],
             tech: ['React', 'Vercel'],
           },
           {
             id: 'oauth',
             label: 'Google OAuth',
-            sublabel: 'Identidad',
+            sublabel: 'Identidad 2.0',
             layer: 'ops',
-            summary: 'Autenticación sin contraseñas locales mediante cuentas de Google.',
-            decisions: ['Reduce superficie de riesgo al delegar credenciales a OAuth 2.0.'],
-            tech: ['Google OAuth 2.0'],
+            summary: 'Inicio de sesión federado sin almacenar credenciales sensibles locales.',
+            decisions: ['Delegación segura de identidad a Google OAuth.'],
+            tech: ['OAuth 2.0'],
           },
           {
             id: 'goback',
             label: 'Drawwwy Back',
             sublabel: 'Go REST API',
             layer: 'service',
-            summary: 'API en Go encargada de sesiones, lógica de concurrencia y serialización de tableros.',
-            decisions: ['Manejo seguro de concurrencia y optimización de componentes backend.'],
+            summary: 'Servicio en Go para sesiones, control de concurrencia y persistencia de tableros.',
+            decisions: ['Manejo seguro de concurrencia y optimización de latencia.'],
             tech: ['Go', 'Concurrencia', 'REST'],
           },
           {
             id: 'pg',
             label: 'PostgreSQL',
-            sublabel: 'Tableros y usuarios',
+            sublabel: 'Tableros & cuentas',
             layer: 'data',
-            summary: 'Persistencia relacional de cuentas y tableros optimizada para lectura/escritura rápida.',
-            decisions: ['Consultas optimizadas para recuperación ágil de tableros.'],
+            summary: 'Almacenamiento relacional de usuarios y estructura de diagramas.',
+            decisions: ['Consultas optimizadas para lectura/escritura frecuente.'],
             tech: ['PostgreSQL'],
           },
         ],
         edges: [
           { from: 'front', to: 'oauth', label: 'Login' },
-          { from: 'front', to: 'goback', label: 'API REST' },
-          { from: 'goback', to: 'pg', label: 'Persistencia' },
+          { from: 'front', to: 'goback', label: 'REST JSON' },
+          { from: 'goback', to: 'pg', label: 'SQL' },
         ],
       },
     },
     {
       slug: 'tucasa',
       order: '04',
+      category: 'backend-platforms',
       title: 'TuCasa',
-      badge: '8★ GitHub',
+      badge: '8★ GitHub · Spring',
       role: 'Backend Developer',
-      period: 'Ago 2025 – Dic 2025',
+      period: 'Ago – Dic 2025',
       featured: false,
+      blueprintTag: 'SPRING BOOT // REAL ESTATE API',
+      blueprintLines: [
+        'POST /api/inmuebles  -> Publicación venta/alquiler',
+        'POST /api/avaluos    -> Flujo formal de tasación',
+        'GET  /api/historico  -> Serie histórica de precios',
+      ],
       summary:
-        'Plataforma inmobiliaria con publicación de venta/alquiler, flujo de solicitud de avalúos y análisis de precios históricos construida con Spring Boot y PostgreSQL.',
+        'Plataforma web inmobiliaria con registro de ofertas, solicitudes de avalúo e inteligencia de precios históricos sobre Spring Boot y PostgreSQL.',
       highlights: [
-        'API REST en Spring Boot y modelo relacional en PostgreSQL para inmuebles, avalúos e históricos.',
-        'Estandarización de componentes backend para mantenimiento y escalabilidad.',
+        'Diseño de esquema relacional en PostgreSQL para inmuebles e históricos.',
+        'API REST estandarizada en Spring Boot para mantenimiento y escalabilidad.',
+        'Proyecto colaborativo destacado con 8 estrellas en GitHub.',
       ],
       tech: ['Java', 'Spring Boot', 'PostgreSQL', 'REST API'],
       github: 'https://github.com/Frosmin/TuCasa',
       problem:
-        'Centralizar ofertas de venta y alquiler inmobiliario incorporando trazabilidad histórica de precios y solicitudes formales de avalúo.',
+        'Centralizar publicaciones de venta y alquiler inmobiliario incorporando solicitudes de avalúo y referencias objetivas de precios históricos.',
       architectureSummary:
-        'Backend en Java/Spring Boot conectado a PostgreSQL, consumido por un frontend moderno en Next.js/TypeScript.',
+        'API REST en Java/Spring Boot conectada a PostgreSQL y consumida por un frontend en Next.js/TypeScript.',
       decisions: [
         {
-          title: 'Histórico de precios separado de la publicación activa',
-          detail: 'Permite consultar evolución del mercado sin perder información al editar ofertas.',
+          title: 'Trazabilidad histórica desacoplada',
+          detail: 'Conserva la evolución de precios incluso cuando las ofertas activas cambian o cierran.',
         },
         {
-          title: 'Estandarización de DTOs y servicios en Spring Boot',
-          detail: 'Facilitó la integración en paralelo con el equipo de frontend.',
+          title: 'Componentes estandarizados en Spring Boot',
+          detail: 'Facilitó el desarrollo paralelo entre equipos de backend y frontend.',
         },
       ],
       outcomes: [
-        'Proyecto colaborativo destacado con 8 estrellas en GitHub.',
-        'Base relacional consistente para avalúos y análisis histórico.',
+        '8 estrellas en GitHub y arquitectura limpia en capas.',
+        'Soporte completo para publicaciones, avalúos y consulta histórica.',
       ],
     },
     {
       slug: 'pyground',
       order: '05',
+      category: 'backend-platforms',
       title: 'Pyground',
-      badge: 'Backend',
+      badge: 'Backend · Spring',
       role: 'Backend Developer',
       period: '2025',
       featured: false,
+      blueprintTag: 'SPRING BOOT // EDTECH API',
+      blueprintLines: [
+        'GET  /api/gestiones  -> Cursos por semestre',
+        'POST /api/materiales -> Recursos de programación',
+        'POST /api/comentarios-> Hilos docente-estudiante',
+      ],
       summary:
-        'Plataforma educativa en Spring Boot y PostgreSQL para organizar clases de programación, recursos didácticos, hilos de comentarios y seguimiento por gestión académica.',
+        'Plataforma educativa para organizar clases de programación, recursos didácticos, comentarios y avance separado por gestión académica.',
       highlights: [
-        'API REST en Spring Boot estructurada por dominio académico sobre PostgreSQL.',
-        'Seguimiento de material y comentarios preservando historial por gestión.',
+        'Modelado relacional por gestión académica en PostgreSQL.',
+        'Servicios REST modulares en Spring Boot para materiales y foros.',
+        'Integración fluida con cliente web en TypeScript.',
       ],
       tech: ['Java', 'Spring Boot', 'PostgreSQL', 'REST API'],
       github: 'https://github.com/Byskull2000/Pyground',
       problem:
-        'Centralizar material de cursos de programación y retroalimentación docente-estudiante separando cada gestión académica.',
+        'Ordenar material didáctico y discusión técnica de cursos de programación sin mezclar semestres ni perder historial.',
       architectureSummary:
-        'Servicios REST en Java + Spring Boot integrados con un cliente web en TypeScript y persistencia en PostgreSQL.',
+        'Servicios REST en Java/Spring Boot respaldados por PostgreSQL e integrados con frontend en TypeScript.',
       decisions: [
         {
-          title: 'Modelado por gestión académica',
-          detail: 'Permite reutilizar estructura de cursos sin sobrescribir comentarios ni avances previos.',
+          title: 'Aislamiento por gestión académica',
+          detail: 'Permite reutilizar materias conservando intacto el historial de cada gestión.',
         },
       ],
       outcomes: [
-        'Backend estable y modular para administración de material educativo.',
+        'Backend estable para seguimiento de clases, recursos y retroalimentación.',
       ],
     },
     {
       slug: 'fest-finder',
       order: '06',
+      category: 'backend-platforms',
       title: 'Fest Finder',
-      badge: 'Backend',
+      badge: 'Backend · Django',
       role: 'Backend Developer',
-      period: 'Ago 2024 – Dic 2024',
+      period: 'Ago – Dic 2024',
       featured: false,
+      blueprintTag: 'DJANGO // GEOLOCATION API',
+      blueprintLines: [
+        'GET  /api/eventos/cerca -> Búsqueda geolocalizada',
+        'POST /api/verificacion  -> Validación de locales',
+        'POST /api/resenas       -> Calificaciones con roles',
+      ],
       summary:
-        'API REST en Django y PostgreSQL para aplicación móvil de ocio nocturno con geolocalización en tiempo real, autenticación por roles, verificación y reseñas.',
+        'Backend en Django y PostgreSQL para app móvil de descubrimiento de eventos con geolocalización en tiempo real, roles y verificación.',
       highlights: [
-        'Autenticación basada en roles y verificación de usuarios/establecimientos en Django.',
-        'Integración de servicios de geolocalización para descubrimiento de eventos cercanos.',
+        'Autenticación por roles y verificación de establecimientos y usuarios.',
+        'Integración de consultas geolocalizadas en tiempo real.',
+        'Sistema de reseñas y gestión de eventos para cliente móvil.',
       ],
       tech: ['Python', 'Django', 'PostgreSQL', 'Geolocalización'],
       github: 'https://github.com/FestFinderTeam/FestFinder',
       problem:
-        'Ofrecer descubrimiento móvil geolocalizado de eventos y locales con reseñas confiables y control de identidad.',
+        'Proveer a una aplicación móvil datos confiables y geolocalizados de eventos y locales con moderación de reseñas.',
       architectureSummary:
-        'API REST construida en Python/Django respaldada por PostgreSQL sirviendo a un cliente móvil en TypeScript.',
+        'API REST en Python/Django sobre PostgreSQL consumida por cliente móvil.',
       decisions: [
         {
-          title: 'Control de roles y verificación en capa de API',
-          detail: 'Separa permisos entre asistentes, dueños de locales y moderación de reseñas.',
+          title: 'Permisos separados por rol en la API',
+          detail: 'Diferencia capacidades de usuarios finales, propietarios verificados y moderadores.',
         },
       ],
       outcomes: [
-        'Backend completo para geolocalización, gestión de eventos y reseñas móviles.',
+        'API completa para geolocalización, eventos, verificación y reseñas.',
       ],
     },
   ],
@@ -1096,62 +1272,64 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
     {
       slug: 'atrevida-fit',
       order: '01',
+      category: 'go-prod',
       title: 'Atrevida Fit',
-      badge: 'Production',
+      badge: 'Production · Go',
       role: 'Backend Developer',
       period: 'Apr 2026 – Present',
       featured: true,
       summary:
-        'Production REST API (Go + Gin + PostgreSQL) replacing legacy Google Sheets workflows for multi-location bookings, treatments, promotional snapshots, and historical data.',
+        'Production REST API (Go + Gin + PostgreSQL) that replaced Google Sheets to manage multi-branch bookings, treatments, payments, promo snapshots, and historical records.',
       highlights: [
-        'Migrated core operations from Google Sheets to PostgreSQL with promotional pricing snapshots.',
-        'Role-based admin controls (admin_sys), soft deletes, and Git hooks auto-regenerating Swagger docs.',
+        'Migrated live operations from Google Sheets to PostgreSQL with promo pricing snapshots.',
+        'RBAC (admin_sys), soft deletes, and Git hooks auto-regenerating Swagger docs.',
+        'Query and procedure optimization for multi-location booking schedules.',
       ],
-      tech: ['Go', 'Gin', 'PostgreSQL', 'Swagger (swaggo)', 'Git Hooks'],
+      tech: ['Go', 'Gin', 'PostgreSQL', 'Swagger', 'Git Hooks'],
       live: 'https://www.atrevida.fit/',
       github: 'https://github.com/Oxtrum/AtrevidaBack',
       previews: [
         {
           label: 'Live site',
           src: '/previews/atrevida-fit.png',
-          caption: 'atrevida.fit — live production site backed by the Go + PostgreSQL REST API.',
+          caption: 'atrevida.fit — production web platform powered by the Go + PostgreSQL REST API.',
         },
       ],
       problem:
-        'Bookings, catalog, and promotional combos previously relied on Google Sheets, creating consistency risks across multiple branches and making historical price tracking unreliable.',
+        'Appointments, catalog, and promotional combos previously relied on Google Sheets, creating consistency risks across branches and breaking historical price tracking.',
       architectureSummary:
-        'A modular Go + Gin REST API backed by PostgreSQL separating active /bd/* routes from deprecated legacy endpoints, enforcing admin_sys RBAC on mutations and keeping OpenAPI docs synced via Git hooks.',
+        'Modular Go + Gin REST API on PostgreSQL separating active /bd/* routes from deprecated legacy endpoints, enforcing admin_sys RBAC, and syncing OpenAPI specs via Git hooks.',
       decisions: [
         {
-          title: 'Immutable service & pricing snapshots for combos',
+          title: 'Immutable service & pricing snapshots',
           detail:
-            'Creating or updating a promotion stores service snapshots and pricing policy so future catalog edits never distort historical bookings.',
+            'Combo creation persists service snapshots and pricing policy so future catalog edits never distort historical bookings.',
         },
         {
-          title: 'Soft deletion for operational auditability',
+          title: 'Logical deletion (soft delete)',
           detail:
-            'DELETE /bd/combos/:id logically deactivates combos while preserving referential integrity across past bookings.',
+            'DELETE /bd/combos/:id deactivates promos without breaking referential integrity on past bookings.',
         },
         {
-          title: 'Automated Swagger regeneration via Git Hooks (.githooks/)',
+          title: 'Git-hook automated Swagger (.githooks/)',
           detail:
-            'Versioned pre-commit and pre-push hooks regenerate docs/ via swaggo and block stale pushes, keeping API contracts always accurate.',
+            'Versioned pre-commit and pre-push hooks regenerate docs/ via swaggo and block stale pushes.',
         },
       ],
       outcomes: [
-        'Live production backend powering atrevida.fit with always-in-sync OpenAPI documentation.',
-        'Clean deprecation path off legacy Google Sheets endpoints into relational PostgreSQL tables.',
-        'Repository-level engineering guardrails (AGENTS.md & copilot-instructions.md) enforcing doc hygiene.',
+        'Active production backend powering atrevida.fit with always-accurate OpenAPI docs.',
+        'Clean migration off Google Sheets into normalized PostgreSQL tables.',
+        'Explicit repository guardrails (AGENTS.md) keeping API contracts synchronized.',
       ],
       diagram: {
-        caption: 'High-level architecture of the Atrevida Fit backend',
+        caption: 'Production topology · Atrevida Fit',
         nodes: [
           {
             id: 'web',
             label: 'Web Client',
             sublabel: 'atrevida.fit',
             layer: 'client',
-            summary: 'Production website consuming service catalog, active promos, and booking calendar.',
+            summary: 'Live website consuming catalog, active combos, and branch booking availability.',
             decisions: ['Decoupled integration driven by auto-generated OpenAPI specs.'],
             tech: ['HTTPS', 'REST JSON'],
           },
@@ -1160,10 +1338,10 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
             label: 'Go + Gin API',
             sublabel: 'AtrevidaBack',
             layer: 'service',
-            summary: 'Business rules engine covering bookings, branches, combos, and admin_sys RBAC.',
+            summary: 'Core business engine for bookings, branches, promos, and admin_sys RBAC.',
             decisions: [
-              'Explicit boundary between active /bd/* routes and deprecated legacy endpoints.',
-              'RBAC middleware protecting administrative mutations.',
+              'Clear separation between /bd/* routes and legacy endpoints.',
+              'RBAC middleware guarding administrative mutations.',
             ],
             tech: ['Go', 'Gin', 'RBAC admin_sys'],
           },
@@ -1172,10 +1350,10 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
             label: 'PostgreSQL',
             sublabel: 'Relational store',
             layer: 'data',
-            summary: 'Normalized relational schema for branches, treatments, bookings, payments, and promo snapshots.',
+            summary: 'Normalized schema for bookings, payments, branches, and promo snapshots.',
             decisions: [
               'Pricing/service snapshots inside promotional combos.',
-              'Logical deletion (soft delete) for historical integrity.',
+              'Soft delete for operational auditability.',
             ],
             tech: ['PostgreSQL', 'SQL', 'Snapshots'],
           },
@@ -1184,10 +1362,10 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
             label: 'Swagger + Git Hooks',
             sublabel: '.githooks + swaggo',
             layer: 'ops',
-            summary: 'Versioned automation regenerating /swagger/index.html whenever API annotations change.',
+            summary: 'Commit and push hooks ensuring /swagger/index.html never drifts from code.',
             decisions: [
               'pre-commit regenerates and stages docs/.',
-              'pre-push blocks pushes if generated docs drift.',
+              'pre-push blocks out-of-sync API changes.',
             ],
             tech: ['Swaggo', 'OpenAPI', 'Git Hooks'],
           },
@@ -1214,13 +1392,13 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
   ]
 }`,
           curlExample: 'curl -s "https://api.atrevida.fit/bd/reservas/calendario?local_id=1&desde=2026-09-01"',
-          engineeringNote: 'Replaced slow Google Sheets polling with indexed PostgreSQL queries.',
+          engineeringNote: 'Replaced slow Google Sheets reads with indexed PostgreSQL queries.',
         },
         {
           method: 'GET',
           path: '/bd/combos/:id',
           auth: 'Public',
-          summary: 'Fetches an active promotional combo along with enabled branches and service snapshots.',
+          summary: 'Fetches an active promotional combo with enabled branches and service snapshots.',
           responseStatus: 200,
           responseExample: `{
   "id": 18,
@@ -1239,7 +1417,7 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
           method: 'POST',
           path: '/bd/combos',
           auth: 'admin_sys',
-          summary: 'Creates a complete promotional combo with assigned branches and automatic total calculation.',
+          summary: 'Creates a promotional combo with branch assignments and automatic total calculation.',
           queryOrBody: `{
   "nombre": "Promo Primavera",
   "politica_precio": "fijo",
@@ -1254,7 +1432,7 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
   "total_calculado": 420.0
 }`,
           curlExample: 'curl -X POST "https://api.atrevida.fit/bd/combos" -H "Authorization: Bearer <admin_sys_token>" -H "Content-Type: application/json" -d \'{"nombre":"Promo Primavera"}\'',
-          engineeringNote: 'Protected by admin_sys RBAC; line updates recalculate totals atomically.',
+          engineeringNote: 'Guarded by admin_sys RBAC; line updates recalculate totals atomically.',
         },
         {
           method: 'DELETE',
@@ -1275,77 +1453,79 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
     {
       slug: 'electocluster',
       order: '02',
+      category: 'data-ml',
       title: 'ElectoCluster',
-      badge: 'Data Science',
+      badge: 'Data Science · UMSS',
       role: 'Data Science & ML Developer',
       period: '2025 – 2026',
       featured: true,
       summary:
         'Interactive Streamlit experimentation suite for demographically weighted voter segmentation on 1,706 records and 28 variables from the LAPOP Bolivia 2023 survey.',
       highlights: [
-        'Reproducible benchmark across 3 weighted algorithms: WKMedoids, W-Hierarchical, and W-DBSCAN.',
-        'Configurable pipeline (cleaning, IQR outliers, weight sensitivity) and automated validation suite.',
+        'Reproducible benchmark across WKMedoids, W-Hierarchical Clustering, and W-DBSCAN.',
+        'Configurable preprocessing (cleaning, imputation, IQR outliers, weight sensitivity).',
+        'Automated validate_iteration5.py test suite and percentage-point semantic profiles.',
       ],
-      tech: ['Python', 'Scikit-learn', 'Pandas', 'Streamlit', 'Weighted Clustering'],
+      tech: ['Python', 'Scikit-learn', 'Pandas', 'Streamlit', 'Clustering'],
       github: 'https://github.com/PHansLM/electocluster',
       previews: [
         {
           label: 'Overview',
-          src: { dark: '/previews/electocluster-home-dark.jpg', light: '/previews/electocluster-home-light.jpg' },
-          caption: '5-stage experimentation flow over LAPOP Bolivia 2023 (1,706 records · 28 variables · 3 algorithms).',
+          src: '/previews/electocluster-home-light.jpg',
+          caption: '5-stage experimentation workflow on LAPOP Bolivia 2023 (1,706 rows · 28 vars · 3 algorithms).',
         },
         {
           label: 'Pipeline',
-          src: { dark: '/previews/electocluster-pipeline-dark.png', light: '/previews/electocluster-pipeline-light.png' },
-          caption: 'Configurable preprocessing UI: cleaning, missing-data imputation, feature engineering, and IQR outlier detection.',
+          src: '/previews/electocluster-pipeline-light.png',
+          caption: 'Interactive cleaning, missing-data imputation, feature engineering, and IQR outlier setup.',
         },
         {
           label: 'Distribution',
-          src: { dark: '/previews/electocluster-distribucion-dark.png', light: '/previews/electocluster-distribucion-light.png' },
+          src: '/previews/electocluster-distribucion-light.png',
           caption: 'Categorical cluster distribution vs total population with percentage-point deltas.',
         },
         {
           label: 'Means',
-          src: { dark: '/previews/electocluster-medias-dark.png', light: '/previews/electocluster-medias-light.png' },
-          caption: 'Cluster descriptive statistics and mean-difference chart against the full dataset.',
+          src: '/previews/electocluster-medias-light.png',
+          caption: 'Cluster descriptive statistics and mean-difference chart against total population.',
         },
       ],
       problem:
-        'Standard clustering treats all survey variables equally and often produces misleading global rankings when comparing partition methods against density-based methods with noise (DBSCAN) on real data with missing values.',
+        'Standard clustering treats all survey variables equally and produces misleading global rankings when mixing partition methods with density/noise methods (DBSCAN) on real data with missing values.',
       architectureSummary:
-        'A modular Python pipeline (preprocessing, weighting, clustering, reporting) surfaced through a 5-step Streamlit UI with full parameter traceability and an automated validation harness.',
+        'Modular Python pipeline (preprocessing, weighting, clustering, reporting) exposed via a 5-step Streamlit UI with full parameter traceability and automated validation tests.',
       decisions: [
         {
           title: 'No misleading global ranking across incompatible metrics',
           detail:
-            'W-DBSCAN retains its own evaluation population and noise ratio; the UI surfaces coverage and noise transparently instead of forcing apples-to-oranges comparisons.',
+            'W-DBSCAN retains its own evaluation space and noise ratio; coverage and noise are surfaced transparently.',
         },
         {
-          title: 'Automated canonical validation suite (validate_iteration5.py)',
+          title: 'Automated canonical test suite (validate_iteration5.py)',
           detail:
-            'Supports --quick, --sample, --full, and --streamlit modes to verify module contracts, weight sensitivity hashes, and UI rendering.',
+            'Supports --quick, --sample, --full, and --streamlit modes to verify contracts, weight sensitivity, and UI rendering.',
         },
         {
-          title: 'Analyst-friendly semantic cluster profiles',
+          title: 'Decision-ready semantic cluster profiles',
           detail:
             'Translates clusters into percentage-point deltas and mean deviations relative to the overall population.',
         },
       ],
       outcomes: [
-        'UMSS 2026 capstone project with reproducible methodological evidence across 1,706 real LAPOP records.',
-        'Full dark/light Streamlit app exporting consolidated runs to results/suites/.',
-        'Documented weight sensitivity experiments covering ARI, geometry metrics, and noise coverage.',
+        'UMSS 2026 capstone project with reproducible evidence across 1,706 real LAPOP records.',
+        'Interactive Streamlit suite exporting consolidated experiment runs to results/suites/.',
+        'Documented weight sensitivity experiments covering ARI, geometry, and noise metrics.',
       ],
       diagram: {
-        caption: 'Data & experimentation pipeline in ElectoCluster',
+        caption: 'Experimentation pipeline · ElectoCluster',
         nodes: [
           {
             id: 'lapop',
-            label: 'LAPOP 2023 Dataset',
+            label: 'LAPOP Bolivia 2023',
             sublabel: '1,706 rows · 28 vars',
             layer: 'data',
-            summary: 'AmericasBarometer Bolivia 2023 survey (.dta excluded from Git per data policy).',
-            decisions: ['Strict separation between raw inputs (data/raw) and processed outputs (data/processed).'],
+            summary: 'AmericasBarometer survey processed from raw .dta without versioning licensed data.',
+            decisions: ['Strict boundary between data/raw and data/processed.'],
             tech: ['LAPOP .dta', 'CSV'],
           },
           {
@@ -1353,7 +1533,7 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
             label: 'Preprocessing',
             sublabel: 'Cleaning + IQR',
             layer: 'service',
-            summary: 'Range validation, missing-value imputation, derived indices, and IQR outlier flagging.',
+            summary: 'Range checks, missing-value imputation, composite indices, and IQR outlier flagging.',
             decisions: ['Outliers are flagged in reports rather than silently dropped.'],
             tech: ['Pandas', 'NumPy', 'IQR'],
           },
@@ -1362,8 +1542,8 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
             label: 'Weighted Engine',
             sublabel: '3 algorithms',
             layer: 'service',
-            summary: 'Individual or canonical suite runs across WKMedoids, W-Hierarchical, and W-DBSCAN.',
-            decisions: ['Fixed-parameter weight sensitivity analysis and isolated evaluation space for W-DBSCAN.'],
+            summary: 'Individual or canonical suite execution across WKMedoids, W-Hierarchical, and W-DBSCAN.',
+            decisions: ['Fixed-parameter weight sensitivity analysis.'],
             tech: ['Scikit-learn', 'WKMedoids', 'W-DBSCAN'],
           },
           {
@@ -1371,31 +1551,33 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
             label: 'Streamlit + Tests',
             sublabel: '5 views + test suite',
             layer: 'client',
-            summary: 'Dark/light interactive dashboard for semantic profiles plus validate_iteration5.py.',
-            decisions: ['Automated module contract and Streamlit page verification.'],
+            summary: 'Interactive cluster profiler backed by validate_iteration5.py.',
+            decisions: ['Automated module contract and canonical suite checks.'],
             tech: ['Streamlit', 'validate_iteration5.py'],
           },
         ],
         edges: [
           { from: 'lapop', to: 'prep', label: 'Ingestion' },
           { from: 'prep', to: 'cluster', label: 'Weighted matrix' },
-          { from: 'cluster', to: 'ui', label: 'Suites & profiles' },
+          { from: 'cluster', to: 'ui', label: 'Profiles & metrics' },
         ],
       },
     },
     {
       slug: 'drawwwy',
       order: '03',
+      category: 'go-prod',
       title: 'Drawwwy',
-      badge: 'Backend · Go',
+      badge: 'Live · Go',
       role: 'Backend Developer',
       period: 'Jun 2026 – Present',
       featured: true,
       summary:
-        'Visual architecture & diagramming web platform powered by a Go REST API with concurrency handling, relational board persistence in PostgreSQL, and Google OAuth.',
+        'Visual architecture & diagramming web platform backed by a Go REST API with concurrency handling, PostgreSQL persistence, and Google OAuth.',
       highlights: [
-        'Concurrency handling and relational board persistence in Go + PostgreSQL.',
-        'Backend query optimization and Google OAuth authentication.',
+        'Concurrency control and relational board persistence in Go + PostgreSQL.',
+        'Google OAuth 2.0 sign-in with decoupled Backend/Frontend repositories.',
+        'Query and backend component tuning focused on low latency.',
       ],
       tech: ['Go', 'PostgreSQL', 'Concurrency', 'Google OAuth', 'React'],
       live: 'https://drawwwy.vercel.app/',
@@ -1409,165 +1591,187 @@ export const PROJECTS: Record<Locale, ProjectCaseStudy[]> = {
         },
       ],
       problem:
-        'Deliver a low-latency backend for an interactive diagram editor that safely handles concurrent board persistence and per-user authentication.',
+        'Deliver a responsive backend for an interactive diagram editor capable of safe concurrent saves and secure per-user persistence.',
       architectureSummary:
-        'Decoupled architecture connecting a React frontend on Vercel with a Go REST API backed by PostgreSQL and Google OAuth 2.0.',
+        'Decoupled setup pairing a React client on Vercel with a Go REST API backed by PostgreSQL and Google OAuth.',
       decisions: [
         {
-          title: 'Clean backend/frontend repository boundary',
-          detail:
-            'Drawwwy-Back (Go) and Drawwwy-Front (React) deploy independently over explicit JSON contracts.',
+          title: 'Independent repositories & deployments',
+          detail: 'Drawwwy-Back (Go) and Drawwwy-Front (React) communicate via explicit JSON contracts.',
         },
         {
-          title: 'Concurrency control & query optimization',
-          detail:
-            'Designed board persistence in Go + PostgreSQL for safe concurrent saves and fast workspace retrieval.',
+          title: 'Concurrency safety & query tuning in Go',
+          detail: 'Safe concurrent board updates and tuned SQL queries for fast workspace loading.',
         },
       ],
       outcomes: [
-        'Live public web app deployed at drawwwy.vercel.app.',
-        'Open-source, auditable repositories for both backend and frontend.',
+        'Publicly deployed application at drawwwy.vercel.app.',
+        'Open-source repositories separating Go backend logic from React UI.',
       ],
       diagram: {
-        caption: 'Decoupled architecture of Drawwwy',
+        caption: 'Decoupled architecture · Drawwwy',
         nodes: [
           {
             id: 'front',
             label: 'Drawwwy Front',
             sublabel: 'React · Vercel',
             layer: 'client',
-            summary: 'Interactive visual canvas for modeling architectures and managing user boards.',
+            summary: 'Interactive visual diagram canvas and workspace dashboard.',
             decisions: ['Independent CI/CD deployment on Vercel.'],
             tech: ['React', 'Vercel'],
           },
           {
             id: 'oauth',
             label: 'Google OAuth',
-            sublabel: 'Identity',
+            sublabel: 'Identity 2.0',
             layer: 'ops',
-            summary: 'Passwordless sign-in delegated to Google OAuth 2.0.',
-            decisions: ['Minimizes credential risk by avoiding custom password storage.'],
-            tech: ['Google OAuth 2.0'],
+            summary: 'Federated authentication avoiding local password storage.',
+            decisions: ['Delegated identity security via OAuth 2.0.'],
+            tech: ['OAuth 2.0'],
           },
           {
             id: 'goback',
             label: 'Drawwwy Back',
             sublabel: 'Go REST API',
             layer: 'service',
-            summary: 'Go API handling sessions, concurrency logic, and board persistence.',
-            decisions: ['Concurrency-safe board updates and backend performance tuning.'],
+            summary: 'Go API managing sessions, concurrency control, and board persistence.',
+            decisions: ['Concurrency-safe updates and low-latency endpoints.'],
             tech: ['Go', 'Concurrency', 'REST'],
           },
           {
             id: 'pg',
             label: 'PostgreSQL',
-            sublabel: 'Users & boards',
+            sublabel: 'Boards & users',
             layer: 'data',
-            summary: 'Relational storage for accounts and diagram boards tuned for fast lookups.',
-            decisions: ['Optimized SQL queries for workspace loading.'],
+            summary: 'Relational storage for user accounts and diagram structures.',
+            decisions: ['Tuned SQL queries for frequent board reads/writes.'],
             tech: ['PostgreSQL'],
           },
         ],
         edges: [
           { from: 'front', to: 'oauth', label: 'Sign-in' },
-          { from: 'front', to: 'goback', label: 'REST API' },
-          { from: 'goback', to: 'pg', label: 'Persistence' },
+          { from: 'front', to: 'goback', label: 'REST JSON' },
+          { from: 'goback', to: 'pg', label: 'SQL' },
         ],
       },
     },
     {
       slug: 'tucasa',
       order: '04',
+      category: 'backend-platforms',
       title: 'TuCasa',
-      badge: '8★ GitHub',
+      badge: '8★ GitHub · Spring',
       role: 'Backend Developer',
-      period: 'Aug 2025 – Dec 2025',
+      period: 'Aug – Dec 2025',
       featured: false,
+      blueprintTag: 'SPRING BOOT // REAL ESTATE API',
+      blueprintLines: [
+        'POST /api/inmuebles  -> Sale & rental listings',
+        'POST /api/avaluos    -> Appraisal workflow',
+        'GET  /api/historico  -> Historical price series',
+      ],
       summary:
-        'Real-estate platform featuring property sale/rental listings, appraisal request workflows, and historical price analysis built with Spring Boot and PostgreSQL.',
+        'Real-estate platform supporting property listings, appraisal requests, and historical price intelligence built on Spring Boot and PostgreSQL.',
       highlights: [
-        'Spring Boot REST API and PostgreSQL schema for properties, appraisals, and historical pricing.',
-        'Standardized backend components for maintainability and team scalability.',
+        'Relational PostgreSQL schema for property listings and historical pricing.',
+        'Standardized Spring Boot REST components for maintainability and scale.',
+        'Highlighted team repository with 8 GitHub stars.',
       ],
       tech: ['Java', 'Spring Boot', 'PostgreSQL', 'REST API'],
       github: 'https://github.com/Frosmin/TuCasa',
       problem:
-        'Centralize property sale and rental listings while offering structured appraisal requests and historical price tracking.',
+        'Centralize property sale and rental listings while adding structured appraisal workflows and objective historical pricing.',
       architectureSummary:
-        'Java/Spring Boot REST backend backed by PostgreSQL, consumed by a Next.js/TypeScript client.',
+        'Java/Spring Boot REST backend backed by PostgreSQL and consumed by a Next.js/TypeScript client.',
       decisions: [
         {
-          title: 'Dedicated historical pricing records',
-          detail: 'Preserves market trend visibility even as active property listings are updated.',
+          title: 'Decoupled historical pricing records',
+          detail: 'Preserves market trend series even as active listings change or close.',
         },
         {
-          title: 'Standardized DTO and service layers',
-          detail: 'Enabled smooth parallel integration with frontend teammates.',
+          title: 'Standardized Spring Boot layers',
+          detail: 'Enabled smooth parallel collaboration across backend and frontend teammates.',
         },
       ],
       outcomes: [
-        'Highlighted team project with 8 GitHub stars.',
-        'Clean relational backbone for appraisals and historical price queries.',
+        '8 GitHub stars and clean layered architecture.',
+        'End-to-end backend support for listings, appraisals, and price history.',
       ],
     },
     {
       slug: 'pyground',
       order: '05',
+      category: 'backend-platforms',
       title: 'Pyground',
-      badge: 'Backend',
+      badge: 'Backend · Spring',
       role: 'Backend Developer',
       period: '2025',
       featured: false,
+      blueprintTag: 'SPRING BOOT // EDTECH API',
+      blueprintLines: [
+        'GET  /api/gestiones  -> Term-scoped courses',
+        'POST /api/materiales -> Programming resources',
+        'POST /api/comentarios-> Student-teacher threads',
+      ],
       summary:
-        'Programming education platform built in Spring Boot and PostgreSQL for courses, learning resources, discussions, and term-based progress tracking.',
+        'Programming education platform managing courses, learning materials, discussions, and progress scoped by academic term.',
       highlights: [
-        'Domain-structured Spring Boot REST API backed by PostgreSQL.',
-        'Term-scoped resource and comment tracking preserving course history.',
+        'Term-scoped relational modeling in PostgreSQL.',
+        'Modular Spring Boot REST services for resources and discussions.',
+        'Integrated with a TypeScript web frontend.',
       ],
       tech: ['Java', 'Spring Boot', 'PostgreSQL', 'REST API'],
       github: 'https://github.com/Byskull2000/Pyground',
       problem:
-        'Organize programming course materials and student-instructor discussions across distinct academic terms.',
+        'Organize programming course resources and technical feedback across semesters without losing historical records.',
       architectureSummary:
-        'Spring Boot REST services paired with a TypeScript web frontend and PostgreSQL database.',
+        'Java/Spring Boot REST services backed by PostgreSQL and paired with a TypeScript web client.',
       decisions: [
         {
           title: 'Academic-term relational scoping',
-          detail: 'Allows course templates to span terms without overwriting prior discussions.',
+          detail: 'Allows course templates to repeat while keeping each term’s history intact.',
         },
       ],
       outcomes: [
-        'Maintainable backend supporting structured classroom tracking.',
+        'Stable backend for classroom material management and discussions.',
       ],
     },
     {
       slug: 'fest-finder',
       order: '06',
+      category: 'backend-platforms',
       title: 'Fest Finder',
-      badge: 'Backend',
+      badge: 'Backend · Django',
       role: 'Backend Developer',
-      period: 'Aug 2024 – Dec 2024',
+      period: 'Aug – Dec 2024',
       featured: false,
+      blueprintTag: 'DJANGO // GEOLOCATION API',
+      blueprintLines: [
+        'GET  /api/eventos/cerca -> Nearby geolocation query',
+        'POST /api/verificacion  -> Venue verification',
+        'POST /api/resenas       -> Role-guarded reviews',
+      ],
       summary:
-        'Django + PostgreSQL REST API powering a mobile nightlife discovery app with real-time geolocation, role-based authentication, venue verification, and reviews.',
+        'Django and PostgreSQL backend for a mobile event discovery app featuring real-time geolocation, role-based auth, and venue verification.',
       highlights: [
-        'Role-based authentication and venue/user verification in Django.',
-        'Geolocation integration for real-time nearby event and venue discovery.',
+        'Role-based authentication and venue/user verification workflows.',
+        'Real-time geolocated event and venue queries.',
+        'Review and rating endpoints powering a mobile client.',
       ],
       tech: ['Python', 'Django', 'PostgreSQL', 'Geolocation'],
       github: 'https://github.com/FestFinderTeam/FestFinder',
       problem:
-        'Provide a mobile client with reliable, geolocated nightlife venues and events backed by verified reviews.',
+        'Supply a mobile app with verified, geolocated nightlife events and moderated user reviews.',
       architectureSummary:
-        'Python/Django REST API backed by PostgreSQL serving a TypeScript mobile app.',
+        'Python/Django REST API backed by PostgreSQL serving a mobile frontend.',
       decisions: [
         {
-          title: 'API-layer role separation and verification',
-          detail: 'Separates attendee, venue owner, and review moderation capabilities.',
+          title: 'API-layer role separation',
+          detail: 'Cleanly isolates attendee, verified venue owner, and moderator permissions.',
         },
       ],
       outcomes: [
-        'End-to-end backend supporting geolocation, events, and mobile reviews.',
+        'Complete REST backend for geolocation, events, verification, and reviews.',
       ],
     },
   ],
@@ -1579,4 +1783,8 @@ export function getProjectHref(locale: Locale, slug: string): string {
 
 export function getHomeHref(locale: Locale): string {
   return locale === 'es' ? '/' : '/en/';
+}
+
+export function getCvPath(locale: Locale): string {
+  return locale === 'es' ? PROFILE.cvPath : PROFILE.cvPathEn;
 }

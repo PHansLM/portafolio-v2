@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCvPath } from '../data/portfolio';
+---
+
+<BaseLayout
+  locale="es"
+  title="404 · Ruta no encontrada"
+  description="La ruta solicitada no existe o fue movida. Regresa al portafolio principal de Pablo Limachi."
+  canonicalPath="/404"
+  alternatePath="/en/"
+>
+  <section class="hero-arch-bg py-20 sm:py-28">
+    <div class="relative z-10 mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#000000] text-white font-mono-code text-[11px] font-bold tracking-wider uppercase">
+        <span class="w-2 h-2 rounded-full bg-[#f97316] pulse-dot"></span>
+        <span>HTTP 404 · ROUTE NOT FOUND</span>
+      </div>
+
+      <p class="mt-6 font-mono-code text-6xl sm:text-8xl font-black tracking-tighter text-[#000000]">
+        4<span class="text-[#ea580c]">0</span>4
+      </p>
+
+      <h1 class="mt-4 text-3xl sm:text-4xl font-black tracking-tight text-[#000000]">
+        Esta ruta no existe en el sistema.
+      </h1>
+
+      <p class="mt-4 text-sm sm:text-base text-[#334155] leading-relaxed max-w-xl mx-auto">
+        Puede que el enlace haya cambiado o esté mal escrito. Puedes volver al inicio en español, abrir la versión en inglés o descargar directamente el CV.
+      </p>
+
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+        <a href="/" class="btn-kinetic h-12 px-6 rounded-xl text-sm font-bold">
+          <span>Ir al inicio (ES)</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/en/" class="btn-outline-arch h-12 px-6 rounded-xl text-sm font-bold">
+          <span>English version (EN)</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href={getCvPath('es')} download class="btn-outline-arch h-12 px-6 rounded-xl text-sm font-bold">
+          <span>Descargar CV (PDF)</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
