@@ -16,6 +16,7 @@ interface Props {
 export default function HeroStack3D({ layers, caption }: Props) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const stackRef = useRef<HTMLDivElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -92,6 +93,20 @@ export default function HeroStack3D({ layers, caption }: Props) {
       ref={stageRef}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onTouchStart={(e) => {
+        setPaused(true);
+        touchStartX.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        const startX = touchStartX.current;
+        const endX = e.changedTouches[0]?.clientX ?? null;
+        if (startX !== null && endX !== null && Math.abs(endX - startX) > 36) {
+          setActiveIdx((prev) =>
+            endX < startX ? (prev + 1) % layers.length : (prev - 1 + layers.length) % layers.length
+          );
+        }
+        touchStartX.current = null;
+      }}
       className="iso-stage flex flex-col items-center select-none"
     >
       <div ref={stackRef} className="iso-stack">
@@ -115,7 +130,7 @@ export default function HeroStack3D({ layers, caption }: Props) {
                 zIndex: total - idx,
                 ['--layer-idx' as string]: idx,
               }}
-              className={`iso-layer text-left p-5 flex flex-col justify-between cursor-pointer ${
+              className={`iso-layer text-left p-3.5 sm:p-5 flex flex-col justify-between cursor-pointer ${
                 isTop
                   ? 'bg-gradient-to-br from-[#0f172a] via-[#09090b] to-[#000000] text-white border-2 border-[#1e293b] shadow-[0_28px_50px_rgba(0,0,0,0.32)]'
                   : isActive
@@ -175,17 +190,21 @@ export default function HeroStack3D({ layers, caption }: Props) {
             <span className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#ea580c]">
               {activeLayer.code}
             </span>
-            <div className="flex gap-1">
+            <div className="flex items-center gap-0.5">
               {layers.map((l, i) => (
                 <button
                   key={l.id}
                   type="button"
                   onClick={() => setActiveIdx(i)}
                   aria-label={l.code}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    i === activeIdx ? 'w-5 bg-[#ea580c]' : 'w-1.5 bg-[#cbd5e1]'
-                  }`}
-                />
+                  className="p-1.5 cursor-pointer grid place-items-center"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all ${
+                      i === activeIdx ? 'w-5 bg-[#ea580c]' : 'w-1.5 bg-[#cbd5e1]'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </div>

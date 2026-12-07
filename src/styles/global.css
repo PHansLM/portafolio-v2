@@ -45,6 +45,14 @@ body {
   font-family: var(--mono);
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 ::selection {
   background: var(--ink-pure);
   color: #ffffff;
@@ -324,6 +332,24 @@ body {
     box-shadow 0.32s ease,
     border-color 0.28s ease,
     background-color 0.28s ease;
+}
+
+@media (max-width: 639px) {
+  .iso-stage {
+    padding-top: 28px;
+  }
+  .iso-stack {
+    width: 256px;
+    height: 262px;
+    translate: 16px 0;
+  }
+  .iso-layer {
+    left: 16px;
+    right: 16px;
+    top: 24px;
+    height: 158px;
+    border-radius: 16px;
+  }
 }
 
 @keyframes isoFloat {

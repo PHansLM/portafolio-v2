@@ -72,8 +72,8 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
 
   return (
     <div>
-      {/* Filter Bar (inspired by soyhide.com/proyectos) */}
-      <div className="flex flex-wrap items-center gap-2.5 pb-6 mb-8 border-b border-[#e2e8f0]">
+      {/* Filter Bar (swipeable horizontal rail on mobile, wrap on desktop) */}
+      <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-4 sm:pb-6 mb-6 sm:mb-8 border-b border-[#e2e8f0]">
         {FILTER_ORDER.map((cat) => {
           const isActive = category === cat;
           return (
@@ -82,7 +82,7 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
               type="button"
               aria-pressed={isActive}
               onClick={() => setCategory(cat)}
-              className="filter-pill px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-2"
+              className="filter-pill shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-2"
             >
               <span>{labels.filters[cat]}</span>
               <span
@@ -133,7 +133,10 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
                       {previews.length} {labels.screensLabel}
                     </span>
                   )}
-                  <span className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                  <span className="sm:hidden absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-white/95 text-[#09090b] border border-black/10 font-mono-code text-[10px] font-bold shadow-xs">
+                    {labels.quickView} ↗
+                  </span>
+                  <span className="hidden sm:flex absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors items-center justify-center">
                     <span className="opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 px-3.5 py-1.5 rounded-full bg-[#000000] text-white text-xs font-bold shadow-lg">
                       {labels.inspectOverlay}
                     </span>
@@ -263,25 +266,25 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
         })}
       </div>
 
-      {/* Quick-Preview Modal (High-contrast black header like soyhide.com + multi-screen gallery) */}
+      {/* Quick-Preview Modal (Bottom-sheet on mobile, centered dialog on desktop) */}
       {modalProject && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="quick-modal-title"
           onClick={() => setModalSlug(null)}
         >
           <div
-            className="bg-white border-2 border-black rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl"
+            className="bg-white border-t-2 sm:border-2 border-black rounded-t-2xl sm:rounded-2xl max-w-3xl w-full max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <header className="bg-[#000000] text-white px-6 py-4 flex items-center justify-between gap-4">
-              <div>
-                <div className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[#f97316]">
+            <header className="bg-[#000000] text-white px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <div className="font-mono-code text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-[#f97316] truncate">
                   {modalProject.badge} · {modalProject.period}
                 </div>
-                <h3 id="quick-modal-title" className="text-xl font-black tracking-tight mt-0.5">
+                <h3 id="quick-modal-title" className="text-base sm:text-xl font-black tracking-tight mt-0.5 truncate">
                   {modalProject.title} — {modalProject.role}
                 </h3>
               </div>
@@ -289,7 +292,7 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
                 type="button"
                 onClick={() => setModalSlug(null)}
                 aria-label={labels.modalClose}
-                className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 grid place-items-center text-white transition-colors cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 grid place-items-center text-white transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -297,18 +300,18 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
 
             <div className="overflow-y-auto">
               {modalProject.previews && modalProject.previews[activeSlide] && (
-                <div className="bg-[#f8fafc] border-b border-[#e2e8f0] p-4">
+                <div className="bg-[#f8fafc] border-b border-[#e2e8f0] p-3 sm:p-4">
                   <img
                     src={modalProject.previews[activeSlide].src}
                     alt={`${modalProject.title} — ${modalProject.previews[activeSlide].label}`}
-                    className="max-h-[380px] w-full object-contain rounded-lg border border-[#e2e8f0] bg-white mx-auto"
+                    className="max-h-[260px] sm:max-h-[380px] w-full object-contain rounded-lg border border-[#e2e8f0] bg-white mx-auto"
                   />
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <p className="text-xs text-[#475569]">
                       {modalProject.previews[activeSlide].caption}
                     </p>
                     {modalProject.previews.length > 1 && (
-                      <div className="flex flex-wrap gap-1.5" role="tablist">
+                      <div className="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist">
                         {modalProject.previews.map((item, idx) => (
                           <button
                             key={item.label}
@@ -316,7 +319,7 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
                             role="tab"
                             aria-selected={idx === activeSlide}
                             onClick={() => setActiveSlide(idx)}
-                            className="gallery-tab px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition-colors"
+                            className="gallery-tab shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition-colors"
                           >
                             {item.label}
                           </button>
@@ -327,7 +330,7 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
                 </div>
               )}
 
-              <div className="p-6 space-y-4">
+              <div className="p-4 sm:p-6 space-y-4">
                 <p className="text-sm text-[#1e293b] leading-relaxed">{modalProject.summary}</p>
                 <ul className="space-y-1.5">
                   {modalProject.highlights.map((h) => (
@@ -338,7 +341,7 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
                   ))}
                 </ul>
 
-                <div className="pt-4 border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-4 border-t border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex flex-wrap gap-1.5">
                     {modalProject.tech.map((t) => (
                       <span
@@ -350,13 +353,13 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
                     ))}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="grid grid-cols-1 min-[400px]:flex items-center gap-2 w-full sm:w-auto">
                     {modalProject.live && (
                       <a
                         href={modalProject.live}
                         target="_blank"
                         rel="noreferrer"
-                        className="btn-outline-arch px-3.5 py-2 rounded-xl text-xs font-bold"
+                        className="btn-outline-arch h-11 sm:h-auto px-3.5 py-2 rounded-xl text-xs font-bold flex-1 sm:flex-initial"
                       >
                         <span>{labels.demoLabel}</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -364,7 +367,7 @@ export default function ProjectsShowcase({ locale, projects, labels }: Props) {
                     )}
                     <a
                       href={getProjectHref(locale, modalProject.slug)}
-                      className="btn-kinetic px-4 py-2 rounded-xl text-xs font-bold"
+                      className="btn-kinetic h-11 sm:h-auto px-4 py-2 rounded-xl text-xs font-bold flex-1 sm:flex-initial"
                     >
                       <span>{labels.fullCaseStudy}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />

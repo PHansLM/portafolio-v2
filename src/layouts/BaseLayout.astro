@@ -117,9 +117,9 @@ const personSchema = {
             <span class="w-9 h-9 rounded-xl bg-[#000000] text-white font-mono-code text-xs font-extrabold grid place-items-center tracking-tight group-hover:bg-[#ea580c] transition-colors">
               PL
             </span>
-            <div class="leading-tight">
-              <div class="text-sm font-black tracking-tight text-[#000000]">PABLO LIMACHI</div>
-              <div class="font-mono-code text-[10px] font-semibold uppercase tracking-widest text-[#64748b]">
+            <div class="leading-tight min-w-0">
+              <div class="text-sm font-black tracking-tight text-[#000000] whitespace-nowrap">PABLO LIMACHI</div>
+              <div class="font-mono-code text-[10px] font-semibold uppercase tracking-widest text-[#64748b] whitespace-nowrap">
                 BACKEND &amp; DATA
               </div>
             </div>
@@ -133,7 +133,7 @@ const personSchema = {
             <a href={`${homeHref}#contacto`} class="nav-slash-link">{t.nav.contact}</a>
           </div>
 
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <a
               href={alternatePath}
               class="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border-2 border-[#e2e8f0] bg-white text-[11px] font-mono-code font-bold text-[#0f172a] hover:border-black transition-colors"
@@ -148,16 +148,18 @@ const personSchema = {
               <span>{locale.toUpperCase()}</span>
             </a>
 
-            <a
-              href={`${homeHref}#contacto`}
-              class="hidden sm:inline-flex btn-kinetic h-10 px-4 rounded-xl text-xs font-bold"
-            >
-              <span>{t.nav.cta}</span>
-              <span class="twin-arrow" aria-hidden="true">
-                <svg class="twin-arrow-a w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                <svg class="twin-arrow-b w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-              </span>
-            </a>
+            <div class="hidden sm:block">
+              <a
+                href={`${homeHref}#contacto`}
+                class="btn-kinetic h-10 px-4 rounded-xl text-xs font-bold"
+              >
+                <span>{t.nav.cta}</span>
+                <span class="twin-arrow" aria-hidden="true">
+                  <svg class="twin-arrow-a w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                  <svg class="twin-arrow-b w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </span>
+              </a>
+            </div>
 
             <button
               id="mobile-menu-btn"
@@ -165,23 +167,70 @@ const personSchema = {
               aria-expanded="false"
               aria-controls="mobile-menu-panel"
               aria-label="Menu"
-              class="md:hidden w-10 h-10 grid place-items-center rounded-xl border-2 border-[#e2e8f0] bg-white text-[#000000] cursor-pointer"
+              class="md:hidden w-10 h-10 grid place-items-center rounded-xl border-2 border-[#e2e8f0] bg-white text-[#000000] active:scale-95 transition-transform cursor-pointer"
             >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg id="mobile-icon-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="18" y2="18"></line>
+              </svg>
+              <svg id="mobile-icon-close" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line>
               </svg>
             </button>
           </div>
 
           <div
             id="mobile-menu-panel"
-            class="hidden md:hidden absolute top-[calc(100%+8px)] inset-x-4 rounded-2xl border-2 border-black bg-white p-3 shadow-2xl flex-col gap-1 text-sm font-bold text-[#000000]"
+            class="hidden md:hidden absolute top-[calc(100%+8px)] inset-x-3 rounded-2xl border-2 border-black bg-white p-4 shadow-2xl flex-col gap-1 text-sm font-bold text-[#000000] max-h-[calc(100dvh-84px)] overflow-y-auto"
           >
-            <a href={`${homeHref}#proyectos`} class="mobile-nav-link px-4 py-3 rounded-xl hover:bg-[#f8fafc]">{t.nav.projects}</a>
-            <a href={`${homeHref}#experiencia`} class="mobile-nav-link px-4 py-3 rounded-xl hover:bg-[#f8fafc]">{t.nav.experience}</a>
-            <a href={`${homeHref}#stack`} class="mobile-nav-link px-4 py-3 rounded-xl hover:bg-[#f8fafc]">{t.nav.stack}</a>
-            <a href={`${homeHref}#proceso`} class="mobile-nav-link px-4 py-3 rounded-xl hover:bg-[#f8fafc]">{t.nav.methodology}</a>
-            <a href={`${homeHref}#contacto`} class="mobile-nav-link px-4 py-3 rounded-xl bg-[#000000] text-white mt-1 text-center">{t.nav.cta} ↗</a>
+            <div class="flex items-center gap-2 px-3 py-2 mb-1 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] font-mono-code text-[10.5px] font-semibold text-[#334155]">
+              <span class="w-2 h-2 rounded-full bg-[#ea580c] pulse-dot shrink-0"></span>
+              <span class="truncate">{t.topBar.status}</span>
+            </div>
+
+            <a href={`${homeHref}#proyectos`} class="mobile-nav-link flex items-center justify-between px-3.5 py-3 rounded-xl hover:bg-[#f8fafc] active:bg-[#f1f5f9]">
+              <span>{t.nav.projects}</span>
+              <span class="font-mono-code text-[11px] text-[#64748b]">01</span>
+            </a>
+            <a href={`${homeHref}#experiencia`} class="mobile-nav-link flex items-center justify-between px-3.5 py-3 rounded-xl hover:bg-[#f8fafc] active:bg-[#f1f5f9]">
+              <span>{t.nav.experience}</span>
+              <span class="font-mono-code text-[11px] text-[#64748b]">02</span>
+            </a>
+            <a href={`${homeHref}#stack`} class="mobile-nav-link flex items-center justify-between px-3.5 py-3 rounded-xl hover:bg-[#f8fafc] active:bg-[#f1f5f9]">
+              <span>{t.nav.stack}</span>
+              <span class="font-mono-code text-[11px] text-[#64748b]">03</span>
+            </a>
+            <a href={`${homeHref}#proceso`} class="mobile-nav-link flex items-center justify-between px-3.5 py-3 rounded-xl hover:bg-[#f8fafc] active:bg-[#f1f5f9]">
+              <span>{t.nav.methodology}</span>
+              <span class="font-mono-code text-[11px] text-[#64748b]">04</span>
+            </a>
+            <a href={`${homeHref}#contacto`} class="mobile-nav-link flex items-center justify-between px-3.5 py-3 rounded-xl hover:bg-[#f8fafc] active:bg-[#f1f5f9]">
+              <span>{t.nav.contact}</span>
+              <span class="font-mono-code text-[11px] text-[#64748b]">05</span>
+            </a>
+
+            <div class="mt-2 pt-3 border-t border-[#e2e8f0] grid grid-cols-2 gap-2">
+              <a
+                href={cvHref}
+                download
+                class="mobile-nav-link h-11 px-3 rounded-xl border-2 border-[#cbd5e1] bg-white text-[#000000] text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <span>{t.topBar.cvShort}</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <a
+                href={`${homeHref}#contacto`}
+                class="mobile-nav-link h-11 px-3 rounded-xl bg-[#000000] text-white text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <span>{t.nav.cta}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <div class="mt-1 pt-2 flex items-center justify-between px-2 font-mono-code text-[11px] font-semibold text-[#475569]">
+              <a href={PROFILE.github} target="_blank" rel="noreferrer" class="py-1 hover:text-[#ea580c]">GitHub ↗</a>
+              <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" class="py-1 hover:text-[#ea580c]">LinkedIn ↗</a>
+              <a href={PROFILE.efsetUrl} target="_blank" rel="noreferrer" class="py-1 hover:text-[#ea580c]">EF SET C1 ↗</a>
+            </div>
           </div>
         </nav>
       </header>
@@ -255,12 +304,17 @@ const personSchema = {
         const menuBtn = document.getElementById('mobile-menu-btn');
         const menuPanel = document.getElementById('mobile-menu-panel');
         const backdrop = document.getElementById('mobile-nav-backdrop');
+        const iconOpen = document.getElementById('mobile-icon-open');
+        const iconClose = document.getElementById('mobile-icon-close');
 
         function setMenuOpen(open) {
           if (!menuPanel || !menuBtn || !backdrop) return;
           menuPanel.classList.toggle('hidden', !open);
           menuPanel.classList.toggle('flex', open);
           backdrop.classList.toggle('hidden', !open);
+          iconOpen?.classList.toggle('hidden', open);
+          iconClose?.classList.toggle('hidden', !open);
+          document.body.style.overflow = open ? 'hidden' : '';
           menuBtn.setAttribute('aria-expanded', String(open));
         }
 

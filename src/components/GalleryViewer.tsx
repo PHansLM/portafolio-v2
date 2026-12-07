@@ -21,10 +21,10 @@ export default function GalleryViewer({ title, previews }: Props) {
           className="w-full max-h-[500px] object-contain mx-auto block rounded-xl border border-[#e2e8f0] bg-white shadow-xs"
         />
       </div>
-      <div className="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 bg-white">
+      <div className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
         <p className="text-xs sm:text-sm font-medium text-[#334155]">{current.caption}</p>
         {previews.length > 1 && (
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={title}>
+          <div className="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label={title}>
             {previews.map((item, idx) => (
               <button
                 key={item.label}
@@ -32,7 +32,7 @@ export default function GalleryViewer({ title, previews }: Props) {
                 role="tab"
                 aria-selected={idx === active}
                 onClick={() => setActive(idx)}
-                className="gallery-tab px-3 py-1.5 rounded-lg border-2 text-xs font-bold transition-colors cursor-pointer"
+                className="gallery-tab shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg border-2 text-xs font-bold transition-colors cursor-pointer"
               >
                 {item.label}
               </button>
